@@ -186,6 +186,7 @@
         .modal-btn-confirm:hover{background:var(--ah);}
         .modal-btn-cancel{background:var(--border);color:var(--text);}
     </style>
+<link rel="stylesheet" href="/blind-chat.css">
 </head>
 <body>
 <div class="toast" id="toast"></div>
@@ -437,6 +438,21 @@
                 <h3>接受种类：</h3><p id="target-categories"></p>
                 <h3>品类备注：</h3><p id="target-remarks"></p>
                 <h3>对方的愿望：</h3><p id="target-wishlist"></p>
+                <section class="bb-chat" id="bb-chat" aria-labelledby="bb-title" hidden>
+                    <div class="bb-heading"><h3 id="bb-title">匿名聊天</h3><span>不显示身份</span></div>
+                    <div class="bb-tabs" role="group" aria-label="选择聊天">
+                        <button type="button" data-bb-side="received" aria-pressed="false">给我点的人 <i hidden></i></button>
+                        <button type="button" data-bb-side="sending" aria-pressed="true">我给 TA 点的人 <i hidden></i></button>
+                    </div>
+                    <div id="bb-messages" class="bb-messages" aria-label="聊天记录" tabindex="0" role="log"></div>
+                    <div id="bb-progress" class="bb-progress" role="group" aria-label="更新外卖进度"></div>
+                    <form id="bb-compose" class="bb-compose">
+                        <textarea id="bb-input" maxlength="800" rows="1" aria-label="匿名消息" placeholder="说点什么…"></textarea>
+                        <button type="submit">发送</button>
+                    </form>
+                    <p class="bb-status" id="bb-status" role="status"></p>
+                </section>
+                <div id="bb-old">
                 <div class="remind-section">
                     <p class="remind-title">发送提醒给对方</p>
                     <div class="remind-btns">
@@ -467,6 +483,7 @@
                         </span>
                     </div>
                     <div class="inbox-content" id="inboxContent"><div id="msgList"></div></div>
+                </div>
                 </div>
             </div>
         </div>
@@ -844,8 +861,8 @@
             document.getElementById('target-remarks').innerText = res.remarks;
             document.getElementById('target-wishlist').innerText = res.wishlist;
             box.style.display='block';
-            loadInbox(name, pwd);
-        } else { box.style.display='none'; showToast(res.message); }
+            if (!window.bbChatOpen || !await window.bbChatOpen(name,pwd)) loadInbox(name,pwd);
+        } else { box.style.display='none'; window.bbChatClose?.(); showToast(res.message); }
     }
 
     async function submitRemind(type) {
@@ -1226,7 +1243,14 @@
         }
     }
 
-    window.onload = function() { loadList(); previewDeadline(); refreshTimer = setInterval(loadList, 20000); };
+    window.onload = function() {
+        if (['received','sending'].includes(new URLSearchParams(location.search).get('chat'))) {
+          switchTab('query', [...document.querySelectorAll('.nav-btn')].find(b=>b.getAttribute('onclick')?.includes("'query'")));
+          document.getElementById('query-name').focus();
+        } else {loadList(); refreshTimer = setInterval(loadList, 20000);}
+        previewDeadline();
+    };
 </script>
+<script src="/blind-chat.js"></script>
 </body>
 </html>
