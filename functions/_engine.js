@@ -171,12 +171,68 @@ async function readBody(request){
  const dec=new TextDecoder('utf-8',{fatal:true});let size=0,s='';
  try{while(true){const {done,value}=await reader.read();if(done)return JSON.parse(s+dec.decode());size+=value.byteLength;if(size>20000){await reader.cancel();throw Error('size')}s+=dec.decode(value,{stream:true})}}finally{reader.releaseLock()}
 }
-export {app,choosePairs};
-export default {async fetch(request,env){
+async function relaySend(env,value){
+ if(!env.MAIL_RELAY||!env.MAIL_SECRET)return {success:false,disabled:true};
+ const appUrl=new URL(env.MAIL_RELAY);
+ if(appUrl.protocol!=='https:'||appUrl.hostname!=='script.google.com'||!/^\/macros\/s\/[^/]+\/exec$/.test(appUrl.pathname))return {success:false};
+ const payload=JSON.stringify({...value,at:Date.now()});
+ const body=JSON.stringify({action:'v2Mail',payload,signature:await digest(env.MAIL_SECRET,payload)});
+ const signal=AbortSignal.timeout(25000);
+ try{
+  let r=await fetch(appUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body,signal,redirect:'manual'});
+  if([302,303].includes(r.status)){
+   const u=new URL(r.headers.get('Location')||'',appUrl);
+   if(u.protocol!=='https:'||u.hostname!=='script.googleusercontent.com'||u.pathname!=='/macros/echo'||u.username||u.password||u.port)return {success:false};
+   r=await fetch(u,{method:'GET',signal,redirect:'manual'});
+  }
+  return r.ok?await r.json():{success:false};
+ }catch(_){return {success:false};}
+}
+async function flushMail(env){
+ if(!env.MAIL_RELAY||!env.MAIL_SECRET)return;
+ const db=env.BOX;
+ let n=0;
+ while(n++<4){
+  const now=Date.now();
+  const m=await db.prepare(`UPDATE mail_outbox
+   SET status='sending',attempts=attempts+1,next_at=?
+   WHERE id=(SELECT m.id FROM mail_outbox m JOIN round_state r ON r.epoch=m.epoch WHERE m.status IN ('pending','sending') AND m.next_at<=? AND m.attempts<4 ORDER BY m.rowid LIMIT 1)
+   RETURNING id,epoch,to_email,side,kind,attempts`).bind(now+120000,now).first();
+  if(!m)break;
+  const ok=await relaySend(env,{id:m.id,to:m.to_email,side:m.side,kind:m.kind});
+  if(ok.success){
+   await db.prepare("UPDATE mail_outbox SET status='sent',to_email='' WHERE id=?").bind(m.id).run();
+  }else if(m.attempts>=4){
+   await db.prepare("UPDATE mail_outbox SET status='failed',to_email='' WHERE id=?").bind(m.id).run();
+  }else{
+   await db.prepare("UPDATE mail_outbox SET status='pending',next_at=? WHERE id=?").bind(now+(m.attempts*60000),m.id).run();
+  }
+ }
+}
+async function deadlineCallback(d,env){
+ if(!env.MAIL_SECRET||typeof d.payload!=='string'||d.payload.length>200||typeof d.signature!=='string'||!equal(await digest(env.MAIL_SECRET,d.payload),d.signature))return bad('未授权。');
+ const payload=JSON.parse(d.payload);
+ if(payload.kind!=='deadline' || Math.abs(Date.now()-payload.at)>180000)return bad('请求已过期。');
+ const current=await env.BOX.prepare('SELECT deadline FROM round_state WHERE id=1').first();
+ if(!current?.deadline||current.deadline!==payload.deadline||current.deadline>Date.now())return good({ignored:true});
+ const ready=await app({action:'getList'},env,'schedule');
+ return good({assigned:ready.assigned===true});
+}
+export {app,choosePairs,relaySend,flushMail,deadlineCallback};
+export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(url.pathname!=='/api/box')return env.ASSETS.fetch(request);
  if(request.method!=='POST')return apiResponse(bad('请使用 POST。'),405);
  const origin=request.headers.get('Origin');if(origin&&origin!==url.origin)return apiResponse(bad('请从盲盒网页打开。'),403);
- try{const d=await readBody(request);if(!d||typeof d.action!=='string')return apiResponse(bad('不支持此请求。'),400);return apiResponse(await app(d,env,request.headers.get('CF-Connecting-IP')??''));}
+ try{const d=await readBody(request);if(!d||typeof d.action!=='string')return apiResponse(bad('不支持此请求。'),400);const result=d.action==='deadlineCallback'?await deadlineCallback(d,env):await app(d,env,request.headers.get('CF-Connecting-IP')??'');
+  if(ctx?.waitUntil&&env.MAIL_RELAY&&env.MAIL_SECRET){
+    if(result.success&&url.hostname==='gift-exchange-box.pages.dev'&&['setDeadline','cancelDeadline','reset'].includes(d.action)){
+      ctx.waitUntil(relaySend(env,{kind:d.action==='setDeadline'?'schedule':'cancel',deadline:result.deadline?Date.parse(result.deadline):null}).catch(()=>{}));
+    }
+    if(result.success&&['assign','chatPost','remind','sendMessage','deadlineCallback','getFeedback','getList'].includes(d.action)){
+      ctx.waitUntil(flushMail(env).catch(()=>{}));
+    }
+  }
+  return apiResponse(result);}
  catch(_){return apiResponse(bad('服务暂时没回，请稍后重试。'),503);}
 }};
