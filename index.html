@@ -1021,8 +1021,10 @@
         }
         const sel = document.getElementById('modal-guess');
         sel.innerHTML='<option value="">-- 我猜是…… --</option>';
-        currentNicknameList.forEach(n => {
-            if (n!==nickname) { const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); }
+        // This tab loads the round roster even when opened from an email link.
+        const candidates = new Set(currentFeedbacks.map(record => record.nickname));
+        candidates.forEach(n => {
+            if (typeof n==='string' && n && n!==nickname) { const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); }
         });
         if (existing && existing.guess) sel.value=existing.guess;
         document.getElementById('feedbackModal').classList.add('show');
