@@ -192,7 +192,8 @@ async function flushMail(env){
  if(!env.MAIL_RELAY||!env.MAIL_SECRET)return;
  const db=env.BOX;
  let n=0;
- while(n++<4){
+ const cutoff=Date.now()+21000;
+ async function drain(){while(n++<24&&Date.now()<cutoff){
   const now=Date.now();
   const m=await db.prepare(`UPDATE mail_outbox
    SET status='sending',attempts=attempts+1,next_at=?
@@ -207,7 +208,8 @@ async function flushMail(env){
   }else{
    await db.prepare("UPDATE mail_outbox SET status='pending',next_at=? WHERE id=?").bind(now+(m.attempts*60000),m.id).run();
   }
- }
+ }}
+ await Promise.all(Array.from({length:4},drain));
 }
 async function deadlineCallback(d,env){
  if(!env.MAIL_SECRET||typeof d.payload!=='string'||d.payload.length>200||typeof d.signature!=='string'||!equal(await digest(env.MAIL_SECRET,d.payload),d.signature))return bad('未授权。');
