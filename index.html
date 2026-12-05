@@ -185,6 +185,37 @@
         .modal-btn-confirm{background:var(--accent);color:#fff;transition:background .2s;}
         .modal-btn-confirm:hover{background:var(--ah);}
         .modal-btn-cancel{background:var(--border);color:var(--text);}
+        /* Registration sheet; leave the other views on their existing layout. */
+        #register .reg-sheet{border:1px solid #e6dbe0;border-top:4px solid #37223f;border-radius:13px;background:#fffdf8;box-shadow:0 7px 18px #37223f0b}
+        #register .reg-sheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:16px;background:#f5ecf6;border-radius:9px 9px 0 0;border-bottom:1px solid #e6dbe0;color:#37223f}
+        #register .reg-sheet-head h2{margin:0;font:800 26px/1.2 "Songti SC","Noto Serif CJK SC","SimSun",serif}
+        #register .reg-required{font-size:12px;color:#675668;white-space:nowrap}
+        #register .reg-star{color:#963e53;font-weight:800;margin-left:4px}
+        #register .reg-part{padding:14px 16px 2px}
+        #register .reg-part+.reg-part{border-top:1px solid #e6dbe0}
+        #register .reg-part h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:15px;color:#37223f}
+        #register .reg-number{display:inline-grid;place-items:center;min-width:29px;height:23px;border:1px solid #dfcce5;border-radius:4px;color:#654171;background:#f5ecf6;font-size:12px}
+        #register .reg-part .form-group{margin:0;padding:10px 0}
+        #register .reg-part .form-group+.form-group{border-top:1px solid #eee5e7}
+        #register .reg-part .form-group>label{font-weight:650;color:#37223f}
+        #register .reg-part .form-hint{color:#675668}
+        #register .reg-optional{font-size:12px;font-weight:400;color:#675668;margin-left:6px}
+        #register .reg-part :is(input:not([type="checkbox"],[type="radio"]),textarea){min-height:43px;background:#fffefc;border-color:#e2d5df;font-size:16px}
+        #register .reg-part :is(input,textarea,button):focus-visible,#register #edit-register-link:focus-visible{outline:2px solid #8e68a1;outline-offset:2px}
+        #register .reg-part :is(input[type="checkbox"],input[type="radio"]){accent-color:#694c78}
+        #register .reg-part .radio-group{flex-direction:row;flex-wrap:wrap;gap:8px;margin-bottom:0}
+        #register .reg-part .radio-group label{min-height:36px;margin:0;padding:3px 10px;border:1px solid #e6dbe0;border-radius:6px}
+        #register .reg-part .radio-group label:has(input:checked){background:#f5ecf6;border-color:#bd9bc6}
+        #register .reg-foot{margin-top:4px;padding:14px 16px;background:#faf5f8;border-top:1px solid #e6dbe0;border-radius:0 0 12px 12px}
+        #register .reg-foot .primary{background:#37223f;min-height:44px}
+        #register .reg-foot .primary:hover{background:#51345c}
+        #register .reg-edit-row{text-align:right;margin:0 0 10px}
+        #register #edit-register-link{border:0;background:none;color:#694c78;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px;padding:2px;font:inherit;font-size:13px}
+        @media(max-width:379px){#register .reg-part,#register .reg-sheet-head,#register .reg-foot{padding-inline:11px}}
+        @media(min-width:700px){
+          #register .reg-part .reg-pair{display:grid;grid-template-columns:138px minmax(0,1fr);gap:8px;align-items:baseline}
+          #register .reg-part .reg-pair label{margin:0}
+        }
     </style>
 <link rel="stylesheet" href="/blind-chat.css">
 </head>
@@ -347,20 +378,25 @@
 
         <!-- 报名 -->
         <div id="register" class="section active">
-            <div style="text-align:right;margin:-6px 0 16px">
-                <span id="edit-register-link" onclick="openEditRegister()" style="font-size:12px;color:#aaa;text-decoration:underline;cursor:pointer">已经报名？修改报名信息</span>
+            <div class="reg-edit-row"><button type="button" id="edit-register-link" onclick="openEditRegister()">已经报名？修改报名信息</button></div>
+            <div class="reg-sheet">
+              <div class="reg-sheet-head"><h2>我要报名</h2><span class="reg-required"><span class="reg-star">*</span> 必填</span></div>
+              <section class="reg-part" aria-labelledby="reg-part-01">
+                <h3 id="reg-part-01"><span class="reg-number" aria-hidden="true">01</span>基本信息</h3>
+            <div class="form-group reg-pair"><label for="reg-name">你的昵称（用于名单公示）<span class="reg-star" aria-hidden="true">*</span></label><input type="text" id="reg-name" placeholder="输入昵称"></div>
+            <div class="form-group reg-pair"><label for="reg-pwd">设置查询密码（4位数字）<span class="reg-star" aria-hidden="true">*</span></label><input type="password" id="reg-pwd" pattern="[0-9]*" inputmode="numeric" maxlength="4" placeholder="设置4位数字密码"></div>
+            <div class="form-group reg-pair"><label for="reg-email">你的QQ邮箱（用于接收自动通知）<span class="reg-star" aria-hidden="true">*</span></label><input type="email" id="reg-email" placeholder="输入邮箱，如：123456@qq.com"></div>
+              </section>
+              <section class="reg-part" aria-labelledby="reg-part-02">
+                <h3 id="reg-part-02"><span class="reg-number" aria-hidden="true">02</span>收货信息</h3>
+            <div class="form-group reg-pair">
+                <label for="reg-address">你的地址<span class="reg-star" aria-hidden="true">*</span> <span class="form-hint">※ 需要手机号 and 地址，但别填名字</span></label>
+                <textarea id="reg-address" placeholder="详细地址+联系方式（仅对方可见）" class="auto-grow"></textarea>
             </div>
-            <div class="form-group"><label>你的昵称（用于名单公示）</label><input type="text" id="reg-name" placeholder="输入昵称"></div>
-            <div class="form-group"><label>设置查询密码（4位数字）</label><input type="password" id="reg-pwd" pattern="[0-9]*" inputmode="numeric" maxlength="4" placeholder="设置4位数字密码"></div>
-            <div class="form-group"><label>你的QQ邮箱（用于接收自动通知）</label><input type="email" id="reg-email" placeholder="输入邮箱，如：123456@qq.com"></div>
-            <div class="form-group">
-                <label>可点时间</label>
-                <div class="radio-group">
-                    <label><input type="radio" name="time-choice" value="我都行！" checked onclick="toggleInputDisplay('reg-time-input',false)"> 我都行！</label>
-                    <label><input type="radio" name="time-choice" value="填写" onclick="toggleInputDisplay('reg-time-input',true)"> 填写时间</label>
-                </div>
-                <textarea id="reg-time-input" placeholder="输入具体方便接收外卖的时间段" style="display:none;margin-top:6px" class="auto-grow"></textarea>
-            </div>
+                <div class="form-group reg-pair"><label for="reg-time-input">可点时间<span class="reg-optional">选填</span></label><input type="text" id="reg-time-input" placeholder="输入具体方便接收外卖的时间段"></div>
+              </section>
+              <section class="reg-part" aria-labelledby="reg-part-03">
+                <h3 id="reg-part-03"><span class="reg-number" aria-hidden="true">03</span>口味与许愿</h3>
             <div class="form-group">
                 <label>可以接受什么种类（多选）</label>
                 <div class="checkbox-group">
@@ -408,11 +444,9 @@
                 </div>
                 <textarea id="reg-wish-input" placeholder="写下你的盲盒小愿望吧" style="display:none;margin-top:6px" class="auto-grow"></textarea>
             </div>
-            <div class="form-group">
-                <label>你的地址 <span class="form-hint">※ 需要手机号 and 地址，但别填名字</span></label>
-                <textarea id="reg-address" placeholder="详细地址+联系方式（仅对方可见）" class="auto-grow"></textarea>
+              </section>
+              <div class="reg-foot"><button class="primary" id="btn-submit" onclick="submitRegister()">提交报名</button></div>
             </div>
-            <button class="primary" id="btn-submit" onclick="submitRegister()">提交报名</button>
             <div class="status-box">
                 <p>
                     <span>当前报名人数：<strong id="user-count" aria-live="polite">0</strong> 人</span>
@@ -674,9 +708,7 @@
         document.getElementById('reg-pwd').value=res.password||'';
         document.getElementById('reg-email').value=res.email||'';
         document.getElementById('reg-address').value=res.address||'';
-        const time=res.time||'我都行！';
-        if (time==='我都行！') document.querySelector('input[name="time-choice"][value="我都行！"]').checked=true;
-        else { document.querySelector('input[name="time-choice"][value="填写"]').checked=true; document.getElementById('reg-time-input').value=time; toggleInputDisplay('reg-time-input',true); }
+        document.getElementById('reg-time-input').value=res.time==='我都行！'?'':(res.time||'');
         const cats=(res.categories||'无所谓');
         document.querySelectorAll('input[name="food-cate"]').forEach(c=>c.checked=false);
         if (cats==='无所谓' || !cats) { document.getElementById('cate-any').checked=true; document.getElementById('cate-select').checked=false; toggleInputDisplay('cate-dropdown',false); }
@@ -768,9 +800,7 @@
         const addr = document.getElementById('reg-address').value.trim();
         if (!name||!pwd||!email||!addr) return showToast("昵称、密码、邮箱、地址均为必填项");
         if (pwd.length!==4||isNaN(pwd)) return showToast("密码必须是4位数字");
-        const timeChoice = document.querySelector('input[name="time-choice"]:checked').value;
-        const time = timeChoice==='填写' ? document.getElementById('reg-time-input').value.trim() : "我都行！";
-        if (timeChoice==='填写'&&!time) return showToast("请填写具体的时间范围");
+        const time = document.getElementById('reg-time-input').value.trim() || "我都行！";
         let categories = "无所谓";
         if (document.getElementById('cate-select').checked) {
             const chosen = Array.from(document.querySelectorAll('input[name="food-cate"]:checked')).map(c=>c.value);
@@ -798,10 +828,9 @@
             document.getElementById('cate-any').checked=true;
             ['cate-select','cate-remark'].forEach(id => document.getElementById(id).checked=false);
             document.querySelectorAll('input[name="food-cate"]').forEach(c=>c.checked=false);
-            document.querySelectorAll('input[name="time-choice"]')[0].checked=true;
             document.querySelectorAll('input[name="diet-choice"]')[0].checked=true;
             document.querySelectorAll('input[name="wish-choice"]')[0].checked=true;
-            ['reg-time-input','cate-dropdown','reg-remarks-input','reg-diet','reg-wish-input'].forEach(id=>toggleInputDisplay(id,false));
+            ['cate-dropdown','reg-remarks-input','reg-diet','reg-wish-input'].forEach(id=>toggleInputDisplay(id,false));
             loadList();
         } else if (res.duplicate) {
             if (!confirm('检测到相同昵称已经报名，是否覆盖这份报名信息？\n\n只有密码正确时才能覆盖。')) return;
