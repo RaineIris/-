@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>确认收到 · 神秘小盲盒</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;background:#f5f4f1;color:#333;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(100%,440px);padding:28px;border-radius:12px;background:#fff;box-shadow:0 4px 20px #0000000d}
+    h1{font-size:23px;margin:0 0 12px;font-weight:600}
+    p{margin:0 0 20px;line-height:1.65;color:#555}
+    button{font:inherit;font-weight:650;width:100%;background:#a84c32;color:#fff;border:0;border-radius:8px;padding:12px;min-height:48px;cursor:pointer}
+    button:disabled{opacity:.6;cursor:default}
+    a{display:inline-block;margin-top:16px;color:#87402c;text-underline-offset:3px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>外卖收到了吗？</h1>
+  <p id="status" role="status">确认后，我会匿名告诉送你外卖的人。</p>
+  <button id="confirm" type="button" hidden>收到了</button>
+  <a href="/">回神秘小盲盒</a>
+</main>
+<script>
+(() => {
+ const button=document.getElementById('confirm'),status=document.getElementById('status');
+ const token=location.hash.slice(1);
+ if(!/^[a-f0-9-]{36}\.[0-9]{13}\.[a-f0-9]{64}$/i.test(token)){
+   status.textContent='这条确认链接不完整。你也可以回网站点「收到了」。';
+   return;
+ }
+ button.hidden=false;
+ button.addEventListener('click',async()=>{
+   button.disabled=true;
+   try {
+     const res=await fetch('/api/box',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'confirmReceipt',token})});
+     const data=await res.json();
+     status.textContent=data.message||'刚才没成功，请再试一下。';
+     if(data.success){button.hidden=true;history.replaceState(null,'',location.pathname);}
+   }catch(_){status.textContent='刚才没连上，请再试一下。';}
+   finally{button.disabled=false;}
+ });
+})();
+</script>
+</body>
+</html>
