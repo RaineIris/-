@@ -54,7 +54,7 @@ async function app(d,env,ip='test'){
   await run(`INSERT INTO auth_attempt VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN until<=? THEN 1 ELSE attempts+1 END,until=CASE WHEN until<=? THEN excluded.until ELSE until END`,bucket,now+120000,now,now);
   return null;
  };
- const mail=(r,e,k,side)=>q('INSERT INTO mail_outbox(id,epoch,to_email,kind,side) SELECT ?,?,?,?,? WHERE changes()=1 AND EXISTS (SELECT 1 FROM round_state WHERE epoch=?)',uid(),r.epoch,e,k,side,r.epoch);
+ const mail=(r,e,k,side,recipientId,id)=>q('INSERT INTO mail_outbox(id,epoch,to_email,kind,side,recipient_id,message_id) SELECT ?,?,?,?,?,?,? WHERE changes()=1 AND EXISTS (SELECT 1 FROM round_state WHERE epoch=?)',uid(),r.epoch,e,k,side,recipientId,k==='text'?id:'',r.epoch);
  const assign=async(mutual,fromTimer=false)=>{
   const roster=await all('SELECT id,address,email FROM people ORDER BY id');
   const pairs=choosePairs(roster,mutual);
@@ -160,7 +160,7 @@ async function app(d,env,ip='test'){
  if(kind!=='text'){const p=await one('SELECT id FROM messages WHERE from_id=? AND giver=? AND recipient=? AND kind=?',me.id,giver.id,recipient.id,kind);if(p)return good({chatVersion:1,id:p.id});}
  const last=await one('SELECT MAX(at) AS last FROM messages WHERE from_id=?',me.id);
  if(last?.last&&now-last.last<1000)return fail('发得有点快。');
- const id=uid(),m=mail(live,receiver.email,kind,side==='sending'?'received':'sending');
+ const id=uid(),m=mail(live,receiver.email,kind,side==='sending'?'received':'sending',receiver.id,id);
  const result=await db.batch([q('INSERT OR IGNORE INTO messages(id,giver,recipient,from_id,to_id,kind,body,at,nonce) VALUES(?,?,?,?,?,?,?,?,?)',id,giver.id,recipient.id,me.id,receiver.id,kind,body,now,nonce),m]);
  if(!count(result[0]))return fail('这条消息已提交，请刷新。');
  return good({chatVersion:1,id,email:env.MAIL_RELAY?'pending':'failed',message:'已发送。'});
@@ -198,14 +198,15 @@ async function flushMail(env){
   const m=await db.prepare(`UPDATE mail_outbox
    SET status='sending',attempts=attempts+1,next_at=?
    WHERE id=(SELECT m.id FROM mail_outbox m JOIN round_state r ON r.epoch=m.epoch WHERE m.status IN ('pending','sending') AND m.next_at<=? AND m.attempts<4 ORDER BY m.rowid LIMIT 1)
-   RETURNING id,epoch,to_email,side,kind,attempts,recipient_id`).bind(now+120000,now).first();
+   RETURNING id,epoch,to_email,side,kind,attempts,recipient_id,message_id`).bind(now+120000,now).first();
   if(!m)break;
-  const person=m.kind==='assigned'&&m.recipient_id?await db.prepare('SELECT nickname FROM people WHERE id=?').bind(m.recipient_id).first():null;
-  const ok=await relaySend(env,{id:m.id,to:m.to_email,side:m.side,kind:m.kind,...(person?.nickname?{recipientNickname:person.nickname}:{})});
+  const person=m.recipient_id?await db.prepare('SELECT nickname FROM people WHERE id=?').bind(m.recipient_id).first():null;
+  const msg=m.kind==='text'&&m.message_id?await db.prepare('SELECT body FROM messages WHERE id=? AND to_id=?').bind(m.message_id,m.recipient_id).first():null;
+  const ok=await relaySend(env,{id:m.id,to:m.to_email,side:m.side,kind:m.kind,...(person?.nickname?{recipientNickname:person.nickname}:{}),...(msg?.body?{messageText:msg.body}:{})});
   if(ok.success){
-   await db.prepare("UPDATE mail_outbox SET status='sent',to_email='',recipient_id='' WHERE id=?").bind(m.id).run();
+   await db.prepare("UPDATE mail_outbox SET status='sent',to_email='',recipient_id='',message_id='' WHERE id=?").bind(m.id).run();
   }else if(m.attempts>=4){
-   await db.prepare("UPDATE mail_outbox SET status='failed',to_email='',recipient_id='' WHERE id=?").bind(m.id).run();
+   await db.prepare("UPDATE mail_outbox SET status='failed',to_email='',recipient_id='',message_id='' WHERE id=?").bind(m.id).run();
   }else{
    await db.prepare("UPDATE mail_outbox SET status='pending',next_at=? WHERE id=?").bind(now+(m.attempts*60000),m.id).run();
   }
