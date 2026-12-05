@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>神秘小盲盒</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="/html2canvas.min.js"></script>
     <style>
         :root{--bg:#f5f4f1;--card:#ffffff;--text:#333333;--light:#666666;--accent:#d97757;--ah:#c46347;--border:#e6e4df;--green:#4a9e6b;--red:#c0392b;}
         *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -260,14 +260,14 @@
         </div>
         <div style="padding:12px 0 14px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:4px 0 14px">
             <div style="font-size:13px;margin-bottom:9px">定时截止</div>
-            <div style="font-size:11px;color:#aaa;line-height:1.5;margin-bottom:7px">到时关闭报名，下次打开页面时完成分配。</div>
+            <div style="font-size:11px;color:#aaa;line-height:1.5;margin-bottom:7px">到时间后会自动截止报名、随机分配并发送邮件。</div>
             <input type="datetime-local" id="deadline-input" onchange="previewDeadline()" style="display:block;width:100%;box-sizing:border-box;margin-bottom:8px">
             <div id="deadline-preview" style="font-size:12px;color:#999;line-height:1.5;min-height:18px;margin-bottom:8px">请选择日期和时间</div>
             <button class="secondary" id="btn-set-deadline" onclick="setDeadline()" style="display:block;width:100%">设置定时截止</button>
             <div id="deadline-status" style="font-size:11px;color:#aaa;margin-top:8px;line-height:1.5">未设置自动截止</div>
             <button class="secondary" id="btn-cancel-deadline" onclick="cancelDeadline()" style="display:none;width:100%;margin-top:8px">取消定时截止</button>
         </div>
-        <button class="primary" id="btn-assign" onclick="submitAssign()">截止报名并分配</button>
+        <button class="primary" id="btn-assign" onclick="submitAssign()">截止报名并触发邮件分配</button>
         <button class="secondary" id="btn-reveal" onclick="submitReveal()" disabled>公布答案</button>
         <button class="danger" id="btn-reset" onclick="submitReset()">重置表格（开启新一轮）</button>
         <p class="drawer-note">分配完成后数据保留供查询；揭晓后收货记录页面将显示猜测结果；重置将清空全部数据含消息记录。</p>
@@ -352,7 +352,7 @@
             </div>
             <div class="form-group"><label>你的昵称（用于名单公示）</label><input type="text" id="reg-name" placeholder="输入昵称"></div>
             <div class="form-group"><label>设置查询密码（4位数字）</label><input type="password" id="reg-pwd" pattern="[0-9]*" inputmode="numeric" maxlength="4" placeholder="设置4位数字密码"></div>
-            <div class="form-group"><label>你的QQ邮箱（供后续通知，邮件暂未接通）</label><input type="email" id="reg-email" placeholder="输入邮箱，如：123456@qq.com"></div>
+            <div class="form-group"><label>你的QQ邮箱（用于接收自动通知）</label><input type="email" id="reg-email" placeholder="输入邮箱，如：123456@qq.com"></div>
             <div class="form-group">
                 <label>可点时间</label>
                 <div class="radio-group">
@@ -415,14 +415,14 @@
             <button class="primary" id="btn-submit" onclick="submitRegister()">提交报名</button>
             <div class="status-box">
                 <p>
-                    <span>当前报名人数：<strong id="user-count" aria-live="polite">…</strong> 人</span>
+                    <span>当前报名人数：<strong id="user-count" aria-live="polite">0</strong> 人</span>
                     <a class="refresh-link" id="refreshLink" onclick="triggerRefresh()">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
                         <span>刷新</span>
                     </a>
                 </p>
                 <span class="list-toggle" onclick="toggleList()">查看已报名名单</span>
-                <div class="name-list" id="user-list">正在读取报名名单…</div>
+                <div class="name-list" id="user-list">（暂无数据）</div>
             </div>
         </div>
 
@@ -814,7 +814,10 @@
     async function loadList() {
         const res = await requestGas({ action:'getList' }, null);
         if (res.success) {
-            currentNicknameList = res.list||[];
+            const next = res.list || [];
+            const changed = next.length !== currentNicknameList.length || next.some((name,i)=>name !== currentNicknameList[i]);
+            currentNicknameList = next;
+            if (adminUnlocked && changed) buildNicknameChecks();
             document.getElementById('user-count').innerText = res.count;
             document.getElementById('user-list').innerText = res.count===0 ? '（暂无数据）' : res.list.join('，');
         }
@@ -1123,9 +1126,11 @@
     // ── 管理员操作 ──
     function buildNicknameChecks() {
         const wrap = document.getElementById('nicknameChecks');
+        const checked = new Set([...wrap.querySelectorAll('input:checked')].map(cb=>cb.value));
         wrap.innerHTML = currentNicknameList.map(n =>
             '<label><input type="checkbox" value="'+escHtml(n)+'" onchange="updSummary()"> '+escHtml(n)+'</label>'
         ).join('');
+        for (const cb of wrap.querySelectorAll('input')) cb.checked=checked.has(cb.value);
         updSummary();
     }
 
@@ -1140,7 +1145,7 @@
         const nt = document.querySelectorAll('#nicknameChecks input').length;
         const fc = document.querySelectorAll('#fieldChecks input:checked').length;
         const ft = document.querySelectorAll('#fieldChecks input').length;
-        if (nt>0) document.getElementById('nickSummary').textContent='选择成员（'+nc+'/'+nt+'）';
+        document.getElementById('nickSummary').textContent=nt ? '选择成员（'+nc+'/'+nt+'）' : '选择成员（0）';
         document.getElementById('fieldSummary').textContent='查询字段（'+fc+'/'+ft+'）';
     }
 
