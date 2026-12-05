@@ -1261,7 +1261,11 @@
     }
 
     window.onload = function() {
-        if (['received','sending'].includes(new URLSearchParams(location.search).get('chat'))) {
+        const entry = new URL(location.href);
+        if (['received','sending'].includes(entry.searchParams.get('chat'))) {
+          // blind-chat.js has already captured the requested side for this page.
+          entry.searchParams.delete('chat');
+          history.replaceState(history.state, '', entry);
           switchTab('query', [...document.querySelectorAll('.nav-btn')].find(b=>b.getAttribute('onclick')?.includes("'query'")));
           document.getElementById('query-name').focus();
         } else {loadList(); refreshTimer = setInterval(loadList, 20000);}
