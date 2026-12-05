@@ -216,10 +216,129 @@
           #register .reg-part .reg-pair{display:grid;grid-template-columns:138px minmax(0,1fr);gap:8px;align-items:baseline}
           #register .reg-part .reg-pair label{margin:0}
         }
+
+        /* Shared shell and visual components from the approved preview. */
+        :root{--bg:#fffaf1;--card:#fffdf9;--text:#281b2e;--light:#675668;--accent:#694c78;--ah:#51345c;--border:#e5d7df;--green:#28623f;--red:#a2444c;--plum:#37223f;--violet:#694c78;--pink:#f3bcad;--lilac:#ede5f3;--paper:#fffaf1;--plain:#fffdf9}
+        body{display:block;min-height:100vh;padding:0 0 calc(90px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.5}
+        [hidden]{display:none!important}
+        .container{width:min(100% - 38px,925px);max-width:none;margin:auto;background:none;box-shadow:none;border-radius:0;overflow:visible}
+        .header{display:flex;align-items:center;height:68px;text-align:left;border:0;padding:0}
+        .header h1{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;touch-action:manipulation}
+        .top-icon,.nav-icon{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+        .top-icon{color:var(--violet);width:26px;height:26px}
+        .content{padding:0}
+        .section:not(#home){max-width:680px;margin-inline:auto}
+        .view-title{margin:9px 0 13px;font-size:27px;line-height:1.25;letter-spacing:-.025em}
+        .nav{position:fixed;bottom:0;left:0;right:0;z-index:50;border:0;border-top:1px solid var(--border);background:#fffaf3f4;backdrop-filter:blur(12px);padding-bottom:env(safe-area-inset-bottom)}
+        .nav-inner{width:min(100%,520px);margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px 10px 7px}
+        .nav-btn{min-height:57px;display:grid;place-content:center;justify-items:center;gap:2px;padding:4px;border-radius:15px;font-size:13px;font-weight:700;color:var(--light)}
+        .nav-btn.active{background:var(--lilac);border:0;color:var(--plum)}
+        .view-back,.linklike{display:inline-block;min-height:43px;background:none;border:0;color:var(--accent);padding:0 2px;font:inherit;font-size:14px;font-weight:700;text-underline-offset:4px;cursor:pointer}
+        .view-back:hover,.linklike:hover{text-decoration:underline}
+        :is(button,input,textarea,select,summary,a):focus-visible{outline:2px solid #8e68a1;outline-offset:3px}
+        button:active:not(:disabled){transform:translateY(1px)}
+        .surface,.status-box{min-width:0;background:var(--plain);border:1px solid var(--border);border-radius:19px;box-shadow:0 7px 20px #4424490b;padding:18px}
+        button.primary{background:var(--plum);border-radius:12px;min-height:46px;font-weight:750}
+        button.primary:hover{background:var(--ah)}
+        button.secondary{background:var(--lilac);color:var(--plum);border:1px solid var(--border);border-radius:12px;min-height:45px;font-weight:700}
+        button.secondary:hover{background:#e6daee}
+        input,textarea,select{background:#fffefc;border-radius:10px;font-size:16px}
+        input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #8e68a1;outline-offset:2px}
+        .hero{position:relative;isolation:isolate;overflow:hidden;min-height:260px;border-radius:28px;background:var(--plum);color:var(--plain);padding:23px 24px 24px;display:flex;align-items:center}
+        .hero::after{content:'';position:absolute;inset:0;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='3' cy='3' r='1' fill='%23f2c8d9' opacity='.15'/%3E%3C/svg%3E");mask-image:linear-gradient(105deg,transparent 14%,#000)}
+        .hero-copy{z-index:2;max-width:57%}
+        .pill{display:inline-flex;gap:7px;align-items:center;border-radius:100px;font-size:13px;font-weight:700;min-height:30px;padding:3px 10px;background:#e9d9ee;color:var(--plum);white-space:nowrap}
+        .pill::before{content:'';width:7px;height:7px;background:#7d4d77;border-radius:50%}
+        .hero-title{font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;font-weight:900;font-size:clamp(38px,11vw,72px);line-height:1.02;letter-spacing:-.035em;margin:14px 0 12px}
+        .hero-title span{display:block;color:#ffd2bf}
+        .hero p{font-size:14px;margin:0;color:#eee2ed}
+        .art{position:absolute;right:-7px;bottom:-9px;width:60%;height:99%;overflow:visible;pointer-events:none}
+        #home .status-box{max-width:680px;margin:15px auto 0}
+        #home .status-box>p{font-size:16px;margin:0 0 12px;padding-bottom:12px;border-bottom:1px dashed var(--border)}
+        .home-actions{display:flex;gap:9px}
+        .home-actions button{flex:1;width:auto;margin:0}
+        .home-links{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 12px;margin-top:6px}
+        .home-links :is(.list-toggle,#edit-register-link){border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:4px;padding:0;min-height:42px;font:inherit;font-size:14px;cursor:pointer}
+        #user-list.show{display:flex;flex-wrap:wrap;gap:7px}
+        #user-list span{padding:3px 9px;border:1px solid var(--border);border-radius:100px;background:var(--paper);font-size:14px}
+        #register .reg-sheet{overflow:hidden}
+        #register .reg-foot .primary{width:min(100%,250px);display:block;margin-left:auto}
+        #registration-closed-notice{display:block}
+        #query .surface{margin-bottom:14px}
+        #query .query-auth input{min-height:44px}
+        #query-result{margin-top:0;padding:0;border:0;background:none}
+        #query-result .task-summary summary{cursor:pointer;font-size:17px;font-weight:800}
+        #query-result .task-summary dl{margin:9px 0 0}
+        #query-result .task-summary dl>div{display:grid;grid-template-columns:minmax(88px,31%) minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px dashed var(--border)}
+        #query-result .task-summary dt{color:var(--light);font-size:14px}
+        #query-result .task-summary dd{margin:0;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+        #query .bb-chat{background:var(--plain);border-color:var(--border);border-radius:19px;padding:15px;box-shadow:0 7px 20px #4424490b}
+        #query .bb-heading h3{color:var(--plum);font-size:17px}
+        #query .bb-heading span,#query #bb-status,#query .bb-message time{color:var(--light)}
+        #query .bb-tabs{border-radius:15px;padding:4px;background:var(--lilac)}
+        #query .bb-tabs button{min-height:43px;border-color:transparent;border-radius:11px;background:none;color:var(--plum);font-size:13px}
+        #query .bb-tabs button[aria-pressed=true]{background:var(--plain);border-color:#e1d4e5;box-shadow:0 2px 6px #37223f12}
+        #query .bb-tabs i{background:var(--pink);color:#421e2d}
+        #query .bb-messages{background:#faf6fb;border-radius:12px}
+        #query .bb-message:not(.mine):not(.progress){background:#ede5f3;border-color:#ede5f3;color:var(--text);border-radius:4px 14px 14px 14px}
+        #query .bb-message.mine:not(.progress){background:#f7dbc9;border-color:#f7dbc9;color:var(--text);border-radius:14px 4px 14px 14px}
+        #query .bb-message.progress{color:var(--violet)}
+        #query .bb-progress button{background:var(--lilac);color:var(--plum);border-color:var(--border);border-radius:10px;min-height:40px}
+        #query .bb-compose button{background:var(--plum);border-radius:10px;min-height:42px}
+        #query #bb-old:not([hidden]){padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--plain)}
+        #feedback .feedback-header{margin-bottom:4px}
+        #feedback .feedback-table{font-size:14px}
+        #feedback .feedback-table th{white-space:normal}
+        #feedback .guess-wrong .actual{display:inline-block}
+        #feedback .btn-fill{background:var(--lilac);color:var(--plum);border-color:var(--border);min-height:38px;border-radius:10px;font-weight:700}
+        #feedback .btn-fill:hover{background:#e6daee}
+        #feedback .records-live tbody{display:grid;gap:0}
+        #feedback .records-live thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+        #feedback .records-live tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:10px 0;border-bottom:1px dashed var(--border)}
+        #feedback .records-live tr:last-child{border-bottom:0}
+        #feedback .records-live td{padding:0;border:0;word-break:normal;overflow-wrap:anywhere}
+        #feedback .records-live td:first-child{grid-column:1;grid-row:1;font-size:16px;display:flex;align-items:center;gap:9px}
+        #feedback .records-live td:nth-child(n+2):nth-child(-n+4){grid-column:1;color:var(--light)}
+        #feedback .records-live td[data-label]:not(:empty)::before{content:attr(data-label) '：';font-size:12px;margin-right:2px}
+        #feedback .records-live td:last-child{grid-column:2;grid-row:1/4;align-self:start}
+        .record-avatar{width:34px;height:34px;display:inline-grid;place-items:center;flex:none;border-radius:11px;background:#f3d3c6;color:#5a2d37;font-weight:750}
+        .records-live tr:nth-child(even) .record-avatar{background:var(--lilac);color:var(--plum)}
+        .drawer{width:min(100%,560px);right:0;height:100dvh;transform:translateX(105%);transition:transform .24s ease;visibility:hidden;background:var(--paper)}
+        .drawer.open{right:0;transform:translateX(0);visibility:visible}
+        .drawer-header{background:var(--plum);color:var(--plain);padding:18px 22px}
+        .drawer-title{color:inherit;font-weight:800;font-size:18px}
+        .drawer-close{color:inherit;min-height:40px;align-items:center}
+        .drawer-close:hover{color:var(--pink)}
+        .drawer-body{padding:17px 18px 40px}
+        .admin-card{padding:15px;background:var(--plain);border:1px solid var(--border);border-radius:17px;margin-bottom:12px}
+        .drawer .drawer-section{margin:0 0 12px;padding:15px;border:1px solid var(--border)}
+        .drawer-section-title{font-size:16px;color:var(--plum);font-weight:750}
+        .drawer-body .admin-card button{min-height:44px}
+        .drawer-body .qs-drop{background:var(--plain);border-color:var(--border);border-radius:10px}
+        .drawer-body .admin-capture{margin:0;padding:0;border:0}
+        .drawer-body .admin-capture-title{color:var(--plum)}
+        .drawer-body .danger{background:#a2444c}
+        .secret-box,.modal-box,.edit-register-box{background:var(--plain);border-radius:19px}
+        .modal-btn-confirm{background:var(--plum)}
+        .modal-btn-cancel{background:var(--lilac);color:var(--plum)}
+        .modal-btns button{min-height:44px;border-radius:11px}
+        #floatLock{right:12px;top:66px;transform:none;border:1px solid var(--border);border-radius:13px;color:var(--plum);background:var(--plain)}
+        .toast{top:auto;bottom:calc(86px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 30px);background:var(--plum);color:var(--plain);border-radius:12px}
+        @media(max-width:379px){.container{width:calc(100% - 28px)}.hero{padding:19px;min-height:239px}.hero-title{font-size:37px}.hero p{font-size:13px}.surface,.status-box{padding:13px}.home-links :is(.list-toggle,#edit-register-link){font-size:13px}.home-links{column-gap:6px}#feedback .feedback-table{font-size:13px}}
+        @media(min-width:740px){.hero{min-height:350px;padding:37px 44px}.hero-title{font-size:72px}.hero p{font-size:16px}.art{width:51%;right:28px;max-width:450px}.surface,.status-box{padding:22px}.header{height:70px}#register .reg-part .reg-pair{grid-template-columns:190px minmax(0,1fr)}}
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
     </style>
 <link rel="stylesheet" href="/blind-chat.css">
 </head>
 <body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="gift-i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 6h18v4H3zM12 6v14M12 6H8a2 2 0 1 1 2-2zm0 0h4a2 2 0 1 0-2-2z"/></symbol>
+<symbol id="gift-i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H4l1.8-3.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8.5 11.5h7"/></symbol>
+<symbol id="gift-i-list" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6m-6 4h6m-6 4h4"/></symbol>
+<symbol id="gift-i-yes" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="gift-i-x" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+</svg>
+
 <div class="toast" id="toast"></div>
 
 <!-- 神秘弹窗 -->
@@ -282,6 +401,8 @@
         </button>
     </div>
     <div class="drawer-body">
+        <div class="admin-card">
+        <p class="drawer-section-title">本轮活动</p>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0 14px;">
             <span style="font-size:13px;color:var(--light);line-height:1.5">允许互送<br><span style="font-size:11px;color:#bbb">关闭后两人不会互相对送</span></span>
             <label class="toggle-switch">
@@ -303,7 +424,8 @@
         <button class="danger" id="btn-reset" onclick="submitReset()">重置表格（开启新一轮）</button>
         <p class="drawer-note">分配完成后数据保留供查询；揭晓后收货记录页面将显示猜测结果；重置将清空全部数据含消息记录。</p>
 
-        <div class="drawer-section">
+        </div>
+        <div class="drawer-section admin-card">
             <p class="drawer-section-title">信息查询</p>
             <div style="display:flex;gap:10px;margin-bottom:14px">
                 <div style="flex:1">
@@ -367,18 +489,57 @@
 
 <div class="container">
     <div class="header">
-        <h1 id="mainTitle">神秘小盲盒</h1>
+        <h1 id="mainTitle"><svg class="top-icon" aria-hidden="true"><use href="#gift-i-gift"/></svg>神秘小盲盒</h1>
     </div>
-    <div class="nav">
-        <button class="nav-btn active" onclick="switchTab('register',this)">我要报名</button>
-        <button class="nav-btn" onclick="switchTab('query',this)">查询提醒</button>
-        <button class="nav-btn" onclick="switchTab('feedback',this)">收货记录</button>
-    </div>
+    <nav class="nav" aria-label="主要页面"><div class="nav-inner">
+        <button type="button" class="nav-btn active" data-tab="home" aria-current="page" onclick="switchTab('home',this)"><svg class="nav-icon" aria-hidden="true"><use href="#gift-i-gift"/></svg>我要报名</button>
+        <button type="button" class="nav-btn" data-tab="query" onclick="switchTab('query',this)"><svg class="nav-icon" aria-hidden="true"><use href="#gift-i-chat"/></svg>查询提醒</button>
+        <button type="button" class="nav-btn" data-tab="feedback" onclick="switchTab('feedback',this)"><svg class="nav-icon" aria-hidden="true"><use href="#gift-i-list"/></svg>收货记录</button>
+    </div></nav>
     <div class="content">
 
+        <div id="home" class="section active">
+            <div class="hero live-hero">
+             <div class="hero-copy"><span class="pill" id="home-phase">报名中</span><h2 class="hero-title">神秘<span>小盲盒</span></h2><p id="home-note">匿名送给朋友一顿外卖。</p></div>
+ <svg class="art" viewBox="0 0 340 330" aria-hidden="true">
+ <defs><pattern id="gift-stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0v9" stroke="#fae4d5" stroke-opacity=".55" stroke-width="3"/></pattern><linearGradient id="gift-bag" x1="0" x2="1" y2="1"><stop stop-color="#f6c1ae"/><stop offset="1" stop-color="#e99d8e"/></linearGradient></defs>
+ <path d="M47 270c-12-67 29-160 96-188 82-35 152 15 170 56 16 37 1 90-38 129-55 54-159 68-204 39" fill="none" stroke="#89638a" stroke-width="2" stroke-dasharray="5 8"/>
+ <path d="m282 45 4 12 13 4-13 4-4 13-4-13-12-4 12-4Z" fill="#f4d394"/>
+ <path d="m57 105 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#dcc4e8"/>
+ <circle cx="297" cy="103" r="4" fill="#f7b9a1"/><circle cx="76" cy="228" r="5" fill="#f7b9a1"/><circle cx="318" cy="217" r="4" fill="#cfaedd"/>
+ <ellipse cx="199" cy="284" rx="103" ry="21" fill="#24152d" opacity=".64"/>
+ <g transform="rotate(9 195 195)">
+ <path d="M168 126V92c0-18 14-32 32-32s33 14 33 32v34" fill="none" stroke="#f9dcd2" stroke-width="8"/>
+ <path d="M121 116h131l25 149-155 13L99 141Z" fill="#aa6c82"/>
+ <path d="m249 117 22 25 7 124-28 2Z" fill="#b66e80"/>
+ <path d="m110 118 138-2 10 152-148 12Z" fill="url(#gift-bag)"/>
+ <path d="m110 121 138-5 1 20-139 4Z" fill="url(#gift-stripe)"/>
+ <path d="M111 261l146-11v18l-147 12Z" fill="#cf877e" opacity=".5"/>
+ <g transform="rotate(-13 194 196)">
+ <rect x="143" y="154" width="91" height="76" rx="17" fill="#fff1d9"/>
+ <path d="M175 176c2-8 15-12 23-5 11 10-2 14-7 20-2 3-2 6-2 8" fill="none" stroke="#55375c" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="189" cy="209" r="3.2" fill="#55375c"/>
+ </g>
+ </g>
+ </svg>
+            </div>
+            <div class="status-box">
+                <p>
+                    <span>当前报名人数：<strong id="user-count" aria-live="polite">0</strong> 人</span>
+                    <a class="refresh-link" id="refreshLink" onclick="triggerRefresh()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                        <span>刷新</span>
+                    </a>
+                </p>
+                <div class="home-actions"><button type="button" class="primary" id="home-primary" onclick="openHomePrimary()">我要报名</button><button type="button" class="secondary" id="home-secondary" onclick="openHomeSecondary()" hidden>收货记录</button></div>
+                <div class="home-links"><button type="button" class="list-toggle" aria-expanded="false" aria-controls="user-list" onclick="toggleList(this)">查看已报名名单</button>
+                <button type="button" id="edit-register-link" onclick="openEditRegister()">已经报名？修改报名信息</button></div>
+                <div class="name-list" id="user-list">（暂无数据）</div>
+            </div>
+        </div>
         <!-- 报名 -->
-        <div id="register" class="section active">
-            <div class="reg-edit-row"><button type="button" id="edit-register-link" onclick="openEditRegister()">已经报名？修改报名信息</button></div>
+        <div id="register" class="section">
+            <button type="button" class="view-back" onclick="switchTab('home')">返回首页</button>
             <div class="reg-sheet">
               <div class="reg-sheet-head"><h2>我要报名</h2><span class="reg-required"><span class="reg-star">*</span> 必填</span></div>
               <section class="reg-part" aria-labelledby="reg-part-01">
@@ -447,31 +608,24 @@
               </section>
               <div class="reg-foot"><button class="primary" id="btn-submit" onclick="submitRegister()">提交报名</button></div>
             </div>
-            <div class="status-box">
-                <p>
-                    <span>当前报名人数：<strong id="user-count" aria-live="polite">0</strong> 人</span>
-                    <a class="refresh-link" id="refreshLink" onclick="triggerRefresh()">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-                        <span>刷新</span>
-                    </a>
-                </p>
-                <span class="list-toggle" onclick="toggleList()">查看已报名名单</span>
-                <div class="name-list" id="user-list">（暂无数据）</div>
-            </div>
         </div>
 
         <!-- 查询提醒 -->
         <div id="query" class="section">
+            <h2 class="view-title">查询提醒</h2><div class="surface query-auth">
             <div class="form-group"><label>输入你的报名昵称</label><input type="text" id="query-name" placeholder="你报名时填的昵称"></div>
             <div class="form-group"><label>输入你的查询密码</label><input type="password" id="query-pwd" pattern="[0-9]*" inputmode="numeric" maxlength="4" placeholder="输入4位数字密码"></div>
             <button class="primary" id="btn-query" onclick="submitQuery()">查询我的盲盒任务</button>
+            </div>
             <div class="result-box" id="query-result">
-                <h3>你需要送往的地址：</h3><p id="target-address"></p>
-                <h3>对方的忌口要求：</h3><p id="target-diet"></p>
-                <h3>可点时间：</h3><p id="target-time"></p>
-                <h3>接受种类：</h3><p id="target-categories"></p>
-                <h3>品类备注：</h3><p id="target-remarks"></p>
-                <h3>对方的愿望：</h3><p id="target-wishlist"></p>
+                <details class="surface task-summary" open><summary>我的盲盒任务</summary><dl>
+                <div><dt>你需要送往的地址：</dt><dd id="target-address"></dd></div>
+                <div><dt>对方的忌口要求：</dt><dd id="target-diet"></dd></div>
+                <div><dt>可点时间：</dt><dd id="target-time"></dd></div>
+                <div><dt>接受种类：</dt><dd id="target-categories"></dd></div>
+                <div><dt>品类备注：</dt><dd id="target-remarks"></dd></div>
+                <div><dt>对方的愿望：</dt><dd id="target-wishlist"></dd></div>
+                </dl></details>
                 <section class="bb-chat" id="bb-chat" aria-labelledby="bb-title" hidden>
                     <div class="bb-heading"><h3 id="bb-title">匿名聊天</h3><span>不显示身份</span></div>
                     <div class="bb-tabs" role="group" aria-label="选择聊天">
@@ -524,6 +678,7 @@
 
         <!-- 收货记录 -->
         <div id="feedback" class="section">
+            <h2 class="view-title">收货记录</h2><div class="surface">
             <div class="feedback-header">
                 <span id="feedback-status">加载中…</span>
                 <a class="refresh-link" id="feedbackRefreshLink" onclick="triggerFeedbackRefresh()">
@@ -532,6 +687,7 @@
                 </a>
             </div>
             <div id="feedback-table-wrap"><p style="text-align:center;color:#bbb;font-size:14px;padding:20px 0">加载中…</p></div>
+            </div>
         </div>
 
     </div>
@@ -594,7 +750,8 @@
         const fields = section.querySelectorAll('input, textarea, select');
         fields.forEach(el => { el.disabled = !!closed; });
         btn.disabled = !!closed;
-        btn.innerText = closed ? '报名已截止' : '提交报名';
+        btn.innerText = closed ? '报名已截止' : (editingRegistration ? '保存报名修改' : '提交报名');
+        if (document.getElementById('home-phase')) syncHomePhase();
         let notice = document.getElementById('registration-closed-notice');
         if (closed) {
             if (!notice) {
@@ -643,17 +800,46 @@
             document.getElementById('cate-any').checked = false;
     }
 
+    let homeRevealed = false;
+    function syncHomePhase() {
+        const badges = homeRevealed ? ['已揭晓','猜对了吗？','看收货记录','再看留言'] :
+            isAssigned ? ['已分配','你的盲盒任务已经可以查了。','查询我的任务','收货记录'] :
+            registrationClosed ? ['报名已截止','本轮报名已经截止。','查看收货记录',''] :
+            ['报名中','匿名送给朋友一顿外卖。','我要报名',''];
+        document.getElementById('home-phase').textContent=badges[0];
+        document.getElementById('home-note').textContent=badges[1];
+        document.getElementById('home-primary').textContent=badges[2];
+        const alt=document.getElementById('home-secondary');
+        alt.textContent=badges[3]; alt.hidden=!badges[3];
+        document.getElementById('edit-register-link').hidden=registrationClosed;
+    }
+    function openHomePrimary() {
+        if (homeRevealed || isAssigned || registrationClosed) return switchTab(homeRevealed?'feedback':isAssigned?'query':'feedback');
+        if (editingRegistration) clearRegistrationForm();
+        switchTab('register');
+    }
+    function clearRegistrationForm() {
+        editingRegistration=false; editOriginalNickname='';
+        ['reg-name','reg-pwd','reg-email','reg-address','reg-time-input'].forEach(id=>document.getElementById(id).value='');
+        const any=document.getElementById('cate-any'); any.checked=true; handleCategoryAny(any);
+        for (const group of ['diet','wish']) document.querySelector('input[name="'+group+'-choice"][value="无"]').checked=true;
+        ['reg-diet','reg-wish-input'].forEach(id=>toggleInputDisplay(id,false));
+        document.querySelector('#register h2').textContent='我要报名';
+        document.getElementById('btn-submit').textContent='提交报名';
+    }
+    function openHomeSecondary() { switchTab(homeRevealed ? 'query' : 'feedback'); }
     function switchTab(tabId, btn) {
         document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(el => { el.classList.remove('active'); el.removeAttribute('aria-current'); });
         document.getElementById(tabId).classList.add('active');
-        if (btn) btn.classList.add('active');
+        const active=btn || document.querySelector('.nav-btn[data-tab="'+(tabId==='register'?'home':tabId)+'"]');
+        if (active) { active.classList.add('active'); active.setAttribute('aria-current','page'); }
+        window.scrollTo(0,0);
         clearInterval(refreshTimer);
-        if (tabId === 'register') { loadList(); refreshTimer = setInterval(loadList, 20000); }
+        if (tabId === 'home' || tabId === 'register') { loadList(); refreshTimer = setInterval(loadList, 20000); }
         else if (tabId === 'feedback') { loadFeedback(); refreshTimer = setInterval(loadFeedback, 20000); }
     }
-
-    function toggleList() { document.getElementById('user-list').classList.toggle('show'); }
+    function toggleList(btn) { btn.setAttribute('aria-expanded',String(document.getElementById('user-list').classList.toggle('show'))); }
 
     async function requestGas(data, btnId) {
         const btn = btnId ? document.getElementById(btnId) : null;
@@ -698,6 +884,7 @@
         closeEditRegister();
         editingRegistration=true;
         editOriginalNickname=name;
+        switchTab('register');
         fillRegistrationForm(res);
         showToast('已载入你的报名信息，可以修改了');
         window.scrollTo({top:0,behavior:'smooth'});
@@ -722,6 +909,7 @@
         const wish=res.wishlist||'无';
         if (wish==='无') { document.querySelector('input[name="wish-choice"][value="无"]').checked=true; toggleInputDisplay('reg-wish-input',false); }
         else { document.querySelector('input[name="wish-choice"][value="有"]').checked=true; document.getElementById('reg-wish-input').value=wish; toggleInputDisplay('reg-wish-input',true); }
+        document.querySelector('#register h2').textContent='修改已报名信息';
         document.getElementById('btn-submit').innerText='保存报名修改';
     }
 
@@ -817,7 +1005,7 @@
             if (!confirm('检测到你正在修改已有报名信息，确认覆盖原来的报名吗？')) return;
             const res = await requestGas({ action:'updateRegister', originalNickname:editOriginalNickname, nickname:name, password:pwd, email, address:addr, time, categories, remarks, diet, wishlist }, 'btn-submit');
             if (res.success) {
-                showToast('报名信息已更新！'); editingRegistration=false; editOriginalNickname=''; document.getElementById('btn-submit').innerText='提交报名'; loadList();
+                showToast('报名信息已更新！'); clearRegistrationForm(); switchTab('home');
             } else showToast(res.message);
             return;
         }
@@ -831,7 +1019,7 @@
             document.querySelectorAll('input[name="diet-choice"]')[0].checked=true;
             document.querySelectorAll('input[name="wish-choice"]')[0].checked=true;
             ['cate-dropdown','reg-remarks-input','reg-diet','reg-wish-input'].forEach(id=>toggleInputDisplay(id,false));
-            loadList();
+            switchTab('home');
         } else if (res.duplicate) {
             if (!confirm('检测到相同昵称已经报名，是否覆盖这份报名信息？\n\n只有密码正确时才能覆盖。')) return;
             const overwrite = await requestGas({ action:'updateRegister', originalNickname:name, nickname:name, password:pwd, email, address:addr, time, categories, remarks, diet, wishlist }, 'btn-submit');
@@ -848,7 +1036,11 @@
             currentNicknameList = next;
             if (adminUnlocked && changed) buildNicknameChecks();
             document.getElementById('user-count').innerText = res.count;
-            document.getElementById('user-list').innerText = res.count===0 ? '（暂无数据）' : res.list.join('，');
+            const roster=document.getElementById('user-list');
+            if (res.count===0) roster.innerText='（暂无数据）';
+            else {
+                roster.replaceChildren(...next.map(name=>Object.assign(document.createElement('span'),{textContent:name})));
+            }
         }
         const status=res;
         if(!res.success){
@@ -857,6 +1049,7 @@
             return false;
         }
         if (status.success) {
+            homeRevealed = !!status.revealed;
             isAssigned = !!status.assigned;
             registrationClosed = !!status.closed;
             setRegistrationClosed(registrationClosed);
@@ -999,6 +1192,8 @@
         registrationClosed = !!res.closed;
         setRegistrationClosed(registrationClosed);
         const revealed = res.revealed;
+        homeRevealed = !!revealed;
+        syncHomePhase();
         document.getElementById('feedback-status').textContent = revealed ? '答案已揭晓' : '实时动态（每20秒自动刷新）';
 
         // 根据真实状态同步管理员按钮：未分配时不能公布答案，已分配后不能再次分配
@@ -1006,7 +1201,7 @@
 
         const wrap = document.getElementById('feedback-table-wrap');
         if (!currentFeedbacks.length) { wrap.innerHTML='<p style="text-align:center;color:#bbb;font-size:14px;padding:20px 0">还没有人收到哦，等等吧～</p>'; return; }
-        let html = '<table class="feedback-table"><thead><tr><th>昵称</th><th>收到时间</th><th>收到了什么</th><th>猜是谁</th>'+(revealed?'':'<th></th>')+'</tr></thead><tbody>';
+        let html = '<table class="feedback-table'+(revealed?'':' records-live')+'"><thead><tr><th>昵称</th><th>收到时间</th><th>收到了什么</th><th>猜是谁</th>'+(revealed?'':'<th></th>')+'</tr></thead><tbody>';
         currentFeedbacks.forEach(f => {
             let guessCell = '';
             if (revealed && f.revealResult) {
@@ -1016,10 +1211,11 @@
             const hasData = f.receivedTime||f.receivedContent||f.guess;
             const btnLabel = hasData ? '修改' : '填写';
             const btnClass = hasData ? 'btn-fill modify' : 'btn-fill';
-            html += '<tr><td><strong>'+escHtml(f.nickname)+'</strong></td>'
-                + '<td>'+(f.receivedTime ? escHtml(fmtReceivedTime(f.receivedTime)) : '<span class="empty-cell">—</span>')+'</td>'
-                + '<td>'+(escHtml(f.receivedContent)||'<span class="empty-cell">—</span>')+'</td>'
-                + '<td>'+guessCell+'</td>'
+            const avatar = revealed ? '' : '<span class="record-avatar" aria-hidden="true">'+escHtml(Array.from(String(f.nickname||''))[0]||'·')+'</span>';
+            html += '<tr><td>'+avatar+'<strong>'+escHtml(f.nickname)+'</strong></td>'
+                + '<td data-label="时间">'+(f.receivedTime ? escHtml(fmtReceivedTime(f.receivedTime)) : '<span class="empty-cell">—</span>')+'</td>'
+                + '<td data-label="收到">'+(escHtml(f.receivedContent)||'<span class="empty-cell">—</span>')+'</td>'
+                + '<td data-label="猜谁">'+guessCell+'</td>'
                 + (revealed ? '' : '<td><button class="'+btnClass+'" data-feedback-name="'+escHtml(f.nickname)+'">'+btnLabel+'</button></td>')
                 + '</tr>';
         });
@@ -1278,6 +1474,7 @@
         if (res.success) {
             sessionStorage.removeItem('assignDone');
             sessionStorage.removeItem('revealDone');
+            homeRevealed = false;
             isAssigned = false;
             registrationClosed = false;
             setRegistrationClosed(false);
