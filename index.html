@@ -260,14 +260,14 @@
         </div>
         <div style="padding:12px 0 14px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:4px 0 14px">
             <div style="font-size:13px;margin-bottom:9px">定时截止</div>
-            <div style="font-size:11px;color:#aaa;line-height:1.5;margin-bottom:7px">到时间后会自动截止报名、随机分配并发送邮件。</div>
+            <div style="font-size:11px;color:#aaa;line-height:1.5;margin-bottom:7px">到时关闭报名，下次打开页面时完成分配。</div>
             <input type="datetime-local" id="deadline-input" onchange="previewDeadline()" style="display:block;width:100%;box-sizing:border-box;margin-bottom:8px">
             <div id="deadline-preview" style="font-size:12px;color:#999;line-height:1.5;min-height:18px;margin-bottom:8px">请选择日期和时间</div>
             <button class="secondary" id="btn-set-deadline" onclick="setDeadline()" style="display:block;width:100%">设置定时截止</button>
             <div id="deadline-status" style="font-size:11px;color:#aaa;margin-top:8px;line-height:1.5">未设置自动截止</div>
             <button class="secondary" id="btn-cancel-deadline" onclick="cancelDeadline()" style="display:none;width:100%;margin-top:8px">取消定时截止</button>
         </div>
-        <button class="primary" id="btn-assign" onclick="submitAssign()">截止报名并触发邮件分配</button>
+        <button class="primary" id="btn-assign" onclick="submitAssign()">截止报名并分配</button>
         <button class="secondary" id="btn-reveal" onclick="submitReveal()" disabled>公布答案</button>
         <button class="danger" id="btn-reset" onclick="submitReset()">重置表格（开启新一轮）</button>
         <p class="drawer-note">分配完成后数据保留供查询；揭晓后收货记录页面将显示猜测结果；重置将清空全部数据含消息记录。</p>
@@ -352,7 +352,7 @@
             </div>
             <div class="form-group"><label>你的昵称（用于名单公示）</label><input type="text" id="reg-name" placeholder="输入昵称"></div>
             <div class="form-group"><label>设置查询密码（4位数字）</label><input type="password" id="reg-pwd" pattern="[0-9]*" inputmode="numeric" maxlength="4" placeholder="设置4位数字密码"></div>
-            <div class="form-group"><label>你的QQ邮箱（用于接收自动通知）</label><input type="email" id="reg-email" placeholder="输入邮箱，如：123456@qq.com"></div>
+            <div class="form-group"><label>你的QQ邮箱（供后续通知，邮件暂未接通）</label><input type="email" id="reg-email" placeholder="输入邮箱，如：123456@qq.com"></div>
             <div class="form-group">
                 <label>可点时间</label>
                 <div class="radio-group">
@@ -415,14 +415,14 @@
             <button class="primary" id="btn-submit" onclick="submitRegister()">提交报名</button>
             <div class="status-box">
                 <p>
-                    <span>当前报名人数：<strong id="user-count">0</strong> 人</span>
+                    <span>当前报名人数：<strong id="user-count" aria-live="polite">…</strong> 人</span>
                     <a class="refresh-link" id="refreshLink" onclick="triggerRefresh()">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
                         <span>刷新</span>
                     </a>
                 </p>
                 <span class="list-toggle" onclick="toggleList()">查看已报名名单</span>
-                <div class="name-list" id="user-list">（暂无数据）</div>
+                <div class="name-list" id="user-list">正在读取报名名单…</div>
             </div>
         </div>
 
@@ -504,7 +504,7 @@
 </div>
 
 <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxUDNY65ZQ6FRANNPLPBXO0uvnbAVE7wE4YWdeQf3jnfcs579sDarDZYCQWPi9u9KWsVQ/exec";
+    const API_URL = "/api/box";
     let refreshTimer = null;
     let currentNicknameList = [];
     let modalTargetNickname = '';
@@ -513,6 +513,7 @@
     let currentQueryName = '';
     let currentQueryPwd = '';
     let adminUnlocked = false;
+    let adminCode = '';
     let isAssigned = false;
     let currentFeedbacks = [];
     let pressTimer = null;
@@ -744,14 +745,14 @@
         const when=new Date(input);
         if (isNaN(when.getTime()) || when.getTime()<=Date.now()) return showToast('截止时间必须晚于现在');
         const allowMutual=document.getElementById('toggle-mutual').checked;
-        const res=await requestGas({action:'setDeadline',password:'08270430',deadline:when.toISOString(),allowMutual},'btn-set-deadline');
+        const res=await requestGas({action:'setDeadline',password:adminCode,deadline:when.toISOString(),allowMutual},'btn-set-deadline');
         showToast(res.message);
         if(res.success) { currentDeadline=res.deadline; syncDeadlineUI(res.deadline,false); }
     }
 
     async function cancelDeadline() {
         if (!confirm('确认取消本轮的定时截止吗？取消后仍可随时手动截止。')) return;
-        const res=await requestGas({action:'cancelDeadline',password:'08270430'},'btn-cancel-deadline');
+        const res=await requestGas({action:'cancelDeadline',password:adminCode},'btn-cancel-deadline');
         showToast(res.message);
         if(res.success) { currentDeadline=''; document.getElementById('deadline-input').value=''; syncDeadlineUI('',false); }
     }
@@ -817,8 +818,12 @@
             document.getElementById('user-count').innerText = res.count;
             document.getElementById('user-list').innerText = res.count===0 ? '（暂无数据）' : res.list.join('，');
         }
-        // 报名页也同步检查分配状态，避免页面一直开着时状态过期
-        const status = await requestGas({ action:'getFeedback' }, null);
+        const status=res;
+        if(!res.success){
+            document.getElementById('user-count').innerText='—';
+            document.getElementById('user-list').innerText='暂时没读到报名名单，请刷新重试。';
+            return false;
+        }
         if (status.success) {
             isAssigned = !!status.assigned;
             registrationClosed = !!status.closed;
@@ -826,6 +831,7 @@
             if (adminUnlocked) syncAdminButtons(isAssigned, !!status.revealed);
             if (adminUnlocked) syncDeadlineUI(status.deadline || '', isAssigned);
         }
+        return true;
     }
 
     async function triggerRefresh() {
@@ -833,8 +839,8 @@
         const text = link.querySelector('span');
         if (link.classList.contains('loading')) return;
         link.classList.add('loading'); text.innerText='查询中...';
-        await loadList();
-        setTimeout(() => { link.classList.remove('loading'); text.innerText='刷新'; showToast("名单已同步最新状态"); }, 300);
+        const ok=await loadList();
+        link.classList.remove('loading'); text.innerText='刷新'; showToast(ok?"名单已刷新":"没读到报名名单");
     }
 
     async function triggerFeedbackRefresh() {
@@ -949,7 +955,7 @@
     }
 
     function escHtml(str) {
-        return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        return String(str??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
 
     // ── 收货记录 ──
@@ -972,21 +978,22 @@
         currentFeedbacks.forEach(f => {
             let guessCell = '';
             if (revealed && f.revealResult) {
-                if (f.revealResult==='✓') guessCell='<span class="guess-correct">'+(f.guess||'—')+' ✓</span>';
-                else guessCell='<span class="guess-wrong"><s>'+(f.guess||'未猜')+'</s><span class="actual">→ '+f.revealResult+'</span></span>';
-            } else { guessCell = f.guess||'<span class="empty-cell">未填</span>'; }
+                if (f.revealResult==='✓') guessCell='<span class="guess-correct">'+escHtml(f.guess||'—')+' ✓</span>';
+                else guessCell='<span class="guess-wrong"><s>'+escHtml(f.guess||'未猜')+'</s><span class="actual">→ '+escHtml(f.revealResult)+'</span></span>';
+            } else { guessCell = escHtml(f.guess)||'<span class="empty-cell">未填</span>'; }
             const hasData = f.receivedTime||f.receivedContent||f.guess;
             const btnLabel = hasData ? '修改' : '填写';
             const btnClass = hasData ? 'btn-fill modify' : 'btn-fill';
-            html += '<tr><td><strong>'+f.nickname+'</strong></td>'
-                + '<td>'+(f.receivedTime ? fmtReceivedTime(f.receivedTime) : '<span class="empty-cell">—</span>')+'</td>'
-                + '<td>'+(f.receivedContent||'<span class="empty-cell">—</span>')+'</td>'
+            html += '<tr><td><strong>'+escHtml(f.nickname)+'</strong></td>'
+                + '<td>'+(f.receivedTime ? escHtml(fmtReceivedTime(f.receivedTime)) : '<span class="empty-cell">—</span>')+'</td>'
+                + '<td>'+(escHtml(f.receivedContent)||'<span class="empty-cell">—</span>')+'</td>'
                 + '<td>'+guessCell+'</td>'
-                + (revealed ? '' : '<td><button class="'+btnClass+'" onclick="openModal(\''+f.nickname+'\')">'+btnLabel+'</button></td>')
+                + (revealed ? '' : '<td><button class="'+btnClass+'" data-feedback-name="'+escHtml(f.nickname)+'">'+btnLabel+'</button></td>')
                 + '</tr>';
         });
         html += '</tbody></table>';
         wrap.innerHTML = html;
+        wrap.querySelectorAll('[data-feedback-name]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.feedbackName)));
     }
 
     function openModal(nickname) {
@@ -1061,9 +1068,12 @@
         el.textContent = '●'.repeat(secretValue.length);
     }
 
-    function verifySecret() {
-        if (!secretValue) return;
-        if (secretValue === '08270430') {
+    async function verifySecret() {
+        if (!secretValue || adminUnlocked) return;
+        const typed=secretValue;
+        const checked=await requestGas({action:'adminVerify',password:typed},null);
+        if (checked.success) {
+            adminCode=typed;
             document.getElementById('secretOverlay').classList.remove('show');
             secretValue = '';
             updateDisplay();
@@ -1114,7 +1124,7 @@
     function buildNicknameChecks() {
         const wrap = document.getElementById('nicknameChecks');
         wrap.innerHTML = currentNicknameList.map(n =>
-            '<label><input type="checkbox" value="'+n+'" onchange="updSummary()"> '+n+'</label>'
+            '<label><input type="checkbox" value="'+escHtml(n)+'" onchange="updSummary()"> '+escHtml(n)+'</label>'
         ).join('');
         updSummary();
     }
@@ -1139,7 +1149,7 @@
         const fields = Array.from(document.querySelectorAll('#fieldChecks input:checked')).map(cb=>cb.value);
         if (!nicknames.length) return showToast("请至少选择一个成员");
         if (!fields.length) return showToast("请至少选择一个字段");
-        const res = await requestGas({ action:'getDetails', password:'08270430', nicknames, fields }, 'btn-query-admin');
+        const res = await requestGas({ action:'getDetails', password:adminCode, nicknames, fields }, 'btn-query-admin');
         if (!res.success) { showToast(res.message); return; }
         const wrap = document.getElementById('adminQueryResult');
         if (!res.rows.length) { wrap.innerHTML='<p style="font-size:13px;color:#bbb;margin-top:12px">没有找到数据</p>'; return; }
@@ -1147,8 +1157,8 @@
         res.fields.forEach(f=>{html+='<th>'+(res.labels[f]||f)+'</th>';});
         html+='</tr></thead><tbody>';
         res.rows.forEach(row=>{
-            html+='<tr><td class="nm">'+row.nickname+'</td>';
-            res.fields.forEach(f=>{html+='<td>'+(row[f]||'—')+'</td>';});
+            html+='<tr><td class="nm">' +escHtml(row.nickname)+'</td>';
+            res.fields.forEach(f=>{html+='<td>'+escHtml(row[f]||'—')+'</td>';});
             html+='</tr>';
         });
         html+='</tbody></table>';
@@ -1187,7 +1197,7 @@
         }
         if (!confirm("确认截止报名并开始随机分配吗？分配后无法撤销。")) return;
         const allowMutual = document.getElementById('toggle-mutual').checked;
-        const res = await requestGas({ action:'assign', password:'08270430', allowMutual }, 'btn-assign');
+        const res = await requestGas({ action:'assign', password:adminCode, allowMutual }, 'btn-assign');
         showToast(res.message);
         if (res.success) {
             isAssigned = true;
@@ -1216,7 +1226,7 @@
             return showToast("答案已经公布过了");
         }
         if (!confirm("确认现在公布答案吗？揭晓后所有人都能看到谁猜对了。")) return;
-        const res = await requestGas({ action:'reveal', password:'08270430' }, 'btn-reveal');
+        const res = await requestGas({ action:'reveal', password:adminCode }, 'btn-reveal');
         showToast(res.message);
         if (res.success) {
             syncAdminButtons(true, true);
@@ -1227,7 +1237,7 @@
     async function submitReset() {
         if (!confirm("确认清空全部数据并开启新一轮吗？\n\n此操作完全不可逆！")) return;
         if (!confirm("再次确认：所有报名数据、分配结果、收到记录、站内消息都将被清除。")) return;
-        const res = await requestGas({ action:'reset', password:'08270430' }, 'btn-reset');
+        const res = await requestGas({ action:'reset', password:adminCode }, 'btn-reset');
         showToast(res.message);
         if (res.success) {
             sessionStorage.removeItem('assignDone');
