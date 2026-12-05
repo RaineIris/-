@@ -413,6 +413,7 @@
                 <textarea id="reg-address" placeholder="详细地址+联系方式（仅对方可见）" class="auto-grow"></textarea>
             </div>
             <button class="primary" id="btn-submit" onclick="submitRegister()">提交报名</button>
+            <p id="register-receipt" role="status" hidden style="margin:10px 0 0;text-align:center;font-size:14px"></p>
             <div class="status-box">
                 <p>
                     <span>当前报名人数：<strong id="user-count">0</strong> 人</span>
@@ -504,7 +505,7 @@
 </div>
 
 <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxUDNY65ZQ6FRANNPLPBXO0uvnbAVE7wE4YWdeQf3jnfcs579sDarDZYCQWPi9u9KWsVQ/exec";
+    const API_URL = "/api/box";
     let refreshTimer = null;
     let currentNicknameList = [];
     let modalTargetNickname = '';
@@ -520,6 +521,7 @@
     let editOriginalNickname = '';
     let currentDeadline = '';
     let registrationClosed = false;
+    let registrationInFlight = false;
 
     // ── 时间格式化 ──
     function fmtTime(raw) {
@@ -558,8 +560,8 @@
         if (!btn || !section) return;
         const fields = section.querySelectorAll('input, textarea, select');
         fields.forEach(el => { el.disabled = !!closed; });
-        btn.disabled = !!closed;
-        btn.innerText = closed ? '报名已截止' : '提交报名';
+        btn.disabled = !!closed || registrationInFlight;
+        btn.innerText = closed ? '报名已截止' : registrationInFlight ? '正在确认…' : editingRegistration ? '保存报名修改' : '提交报名';
         let notice = document.getElementById('registration-closed-notice');
         if (closed) {
             if (!notice) {
@@ -624,12 +626,15 @@
         const btn = btnId ? document.getElementById(btnId) : null;
         if (btn) { btn.disabled=true; btn.dataset.oldText=btn.innerText; btn.innerText='处理中...'; }
         try {
-            const res = await (await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(data) })).json();
+            const response = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify(data), cache:'no-store', signal:AbortSignal.timeout(20000) });
+            if (!response.ok) throw Error('relay');
+            const res = await response.json();
             if (btn) { btn.disabled=false; btn.innerText=btn.dataset.oldText; }
             return res;
         } catch(err) {
             if (btn) { btn.disabled=false; btn.innerText=btn.dataset.oldText; }
-            showToast("网络请求失败"); return { success:false, message:"网络异常" };
+            if (!["register","updateRegister","getRegistration"].includes(data.action)) showToast("网络请求失败");
+            return { success:false, network:true, message:"暂时连不上，请稍后再试。" };
         }
     }
 
@@ -756,7 +761,24 @@
         if(res.success) { currentDeadline=''; document.getElementById('deadline-input').value=''; syncDeadlineUI('',false); }
     }
 
+    function registrationReceipt(message) {
+        const receipt=document.getElementById('register-receipt');
+        receipt.textContent=message;
+        receipt.hidden=!message;
+    }
+
+    async function sendRegistration(data) {
+        const result=await requestGas(data,null);
+        if (!result.network) return result;
+        // The write can have landed even if its response did not. Confirm, never auto-retry.
+        const saved=await requestGas({action:'getRegistration',nickname:data.nickname,password:data.password},null);
+        const fields=['nickname','email','address','time','categories','remarks','diet','wishlist'];
+        const same=saved.success&&fields.every(key => String(saved[key]??'').trim()===String(data[key]??'').trim());
+        return same ? {success:true,confirmed:true} : {success:false,message:'还没能确认报名结果。信息已保留，先查看报名状态，别重复提交。'};
+    }
+
     async function submitRegister() {
+        if (registrationInFlight) return;
         if (registrationClosed) {
             setRegistrationClosed(true);
             return showToast('本轮报名已经截止');
@@ -782,32 +804,43 @@
         if (document.querySelector('input[name="diet-choice"]:checked').value==='有'&&!diet) return showToast("请填写忌口要求");
         const wishlist = document.querySelector('input[name="wish-choice"]:checked').value==='有' ? document.getElementById('reg-wish-input').value.trim() : "无";
         if (document.querySelector('input[name="wish-choice"]:checked').value==='有'&&!wishlist) return showToast("请写下你的愿望");
-        if (editingRegistration) {
-            if (!confirm('检测到你正在修改已有报名信息，确认覆盖原来的报名吗？')) return;
-            const res = await requestGas({ action:'updateRegister', originalNickname:editOriginalNickname, nickname:name, password:pwd, email, address:addr, time, categories, remarks, diet, wishlist }, 'btn-submit');
+        registrationInFlight=true;
+        registrationReceipt('');
+        const submitButton=document.getElementById('btn-submit');
+        submitButton.disabled=true;
+        submitButton.innerText='正在确认…';
+        try {
+            if (editingRegistration) {
+                if (!confirm('检测到你正在修改已有报名信息，确认覆盖原来的报名吗？')) return;
+                const res = await sendRegistration({ action:'updateRegister', originalNickname:editOriginalNickname, nickname:name, password:pwd, email, address:addr, time, categories, remarks, diet, wishlist });
+                if (res.success) {
+                    registrationReceipt('报名信息已更新。'); showToast('报名信息已更新！'); editingRegistration=false; editOriginalNickname=''; document.getElementById('btn-submit').innerText='提交报名'; loadList();
+                } else {registrationReceipt(res.message); showToast(res.message);}
+                return;
+            }
+            const res = await sendRegistration({ action:'register', nickname:name, password:pwd, email, address:addr, time, categories, remarks, diet, wishlist });
             if (res.success) {
-                showToast('报名信息已更新！'); editingRegistration=false; editOriginalNickname=''; document.getElementById('btn-submit').innerText='提交报名'; loadList();
-            } else showToast(res.message);
-            return;
+                registrationReceipt("报名成功。"); showToast("报名成功！");
+                ['reg-name','reg-pwd','reg-email','reg-address','reg-time-input','reg-remarks-input','reg-diet','reg-wish-input'].forEach(id => { document.getElementById(id).value=''; });
+                document.getElementById('cate-any').checked=true;
+                ['cate-select','cate-remark'].forEach(id => document.getElementById(id).checked=false);
+                document.querySelectorAll('input[name="food-cate"]').forEach(c=>c.checked=false);
+                document.querySelectorAll('input[name="time-choice"]')[0].checked=true;
+                document.querySelectorAll('input[name="diet-choice"]')[0].checked=true;
+                document.querySelectorAll('input[name="wish-choice"]')[0].checked=true;
+                ['reg-time-input','cate-dropdown','reg-remarks-input','reg-diet','reg-wish-input'].forEach(id=>toggleInputDisplay(id,false));
+                loadList();
+            } else if (res.duplicate) {
+                if (!confirm('检测到相同昵称已经报名，是否覆盖这份报名信息？\n\n只有密码正确时才能覆盖。')) return;
+                const overwrite = await sendRegistration({ action:'updateRegister', originalNickname:name, nickname:name, password:pwd, email, address:addr, time, categories, remarks, diet, wishlist });
+                showToast(overwrite.success ? '报名信息已覆盖更新！' : overwrite.message);
+                registrationReceipt(overwrite.success ? '报名信息已覆盖更新。' : overwrite.message);
+                if (overwrite.success) loadList();
+            } else { registrationReceipt(res.message); showToast(res.message); }
+        } finally {
+            registrationInFlight=false;
+            setRegistrationClosed(registrationClosed);
         }
-        const res = await requestGas({ action:'register', nickname:name, password:pwd, email, address:addr, time, categories, remarks, diet, wishlist }, 'btn-submit');
-        if (res.success) {
-            showToast("报名成功！");
-            ['reg-name','reg-pwd','reg-email','reg-address','reg-time-input','reg-remarks-input','reg-diet','reg-wish-input'].forEach(id => { document.getElementById(id).value=''; });
-            document.getElementById('cate-any').checked=true;
-            ['cate-select','cate-remark'].forEach(id => document.getElementById(id).checked=false);
-            document.querySelectorAll('input[name="food-cate"]').forEach(c=>c.checked=false);
-            document.querySelectorAll('input[name="time-choice"]')[0].checked=true;
-            document.querySelectorAll('input[name="diet-choice"]')[0].checked=true;
-            document.querySelectorAll('input[name="wish-choice"]')[0].checked=true;
-            ['reg-time-input','cate-dropdown','reg-remarks-input','reg-diet','reg-wish-input'].forEach(id=>toggleInputDisplay(id,false));
-            loadList();
-        } else if (res.duplicate) {
-            if (!confirm('检测到相同昵称已经报名，是否覆盖这份报名信息？\n\n只有密码正确时才能覆盖。')) return;
-            const overwrite = await requestGas({ action:'updateRegister', originalNickname:name, nickname:name, password:pwd, email, address:addr, time, categories, remarks, diet, wishlist }, 'btn-submit');
-            showToast(overwrite.success ? '报名信息已覆盖更新！' : overwrite.message);
-            if (overwrite.success) loadList();
-        } else { showToast(res.message); }
     }
 
     async function loadList() {
