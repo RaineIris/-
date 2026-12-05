@@ -296,11 +296,11 @@
         #feedback .records-live thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
         #feedback .records-live tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:10px 0;border-bottom:1px dashed var(--border)}
         #feedback .records-live tr:last-child{border-bottom:0}
-        #feedback .records-live td{padding:0;border:0;word-break:normal;overflow-wrap:anywhere}
-        #feedback .records-live td:first-child{grid-column:1;grid-row:1;font-size:16px;display:flex;align-items:center;gap:9px}
-        #feedback .records-live td:nth-child(n+2):nth-child(-n+4){grid-column:1;color:var(--light)}
-        #feedback .records-live td[data-label]:not(:empty)::before{content:attr(data-label) '：';font-size:12px;margin-right:2px}
-        #feedback .records-live td:last-child{grid-column:2;grid-row:1/4;align-self:start}
+        #feedback .feedback-table.records-live td{padding:0;border:0;word-break:normal;overflow-wrap:anywhere}
+        #feedback .feedback-table.records-live td:first-child{grid-column:1;grid-row:1;font-size:16px;display:flex;align-items:center;gap:9px}
+        #feedback .feedback-table.records-live td:nth-child(n+2):nth-child(-n+4){grid-column:1;color:var(--light)}
+        #feedback .feedback-table.records-live td[data-label]:not(:empty)::before{content:attr(data-label) '：';font-size:12px;margin-right:2px}
+        #feedback .feedback-table.records-live td:last-child{grid-column:2;grid-row:1/4;align-self:start}
         .record-avatar{width:34px;height:34px;display:inline-grid;place-items:center;flex:none;border-radius:11px;background:#f3d3c6;color:#5a2d37;font-weight:750}
         .records-live tr:nth-child(even) .record-avatar{background:var(--lilac);color:var(--plum)}
         .drawer{width:min(100%,560px);right:0;height:100dvh;transform:translateX(105%);transition:transform .24s ease;visibility:hidden;background:var(--paper)}
@@ -327,6 +327,82 @@
         @media(max-width:379px){.container{width:calc(100% - 28px)}.hero{padding:19px;min-height:239px}.hero-title{font-size:37px}.hero p{font-size:13px}.surface,.status-box{padding:13px}.home-links :is(.list-toggle,#edit-register-link){font-size:13px}.home-links{column-gap:6px}#feedback .feedback-table{font-size:13px}}
         @media(min-width:740px){.hero{min-height:350px;padding:37px 44px}.hero-title{font-size:72px}.hero p{font-size:16px}.art{width:51%;right:28px;max-width:450px}.surface,.status-box{padding:22px}.header{height:70px}#register .reg-part .reg-pair{grid-template-columns:190px minmax(0,1fr)}}
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+#register{--signup-bar:75px;max-width:690px;padding-bottom:calc(var(--signup-bar) + 18px + env(safe-area-inset-bottom))}
+body:has(#register.active){padding-bottom:0}
+body:has(#register.active) .nav{display:none}
+#register .reg-sheet{--rule:#e6dbe0;border:1px solid #eadbd7;border-radius:9px;background:#fffdf8;overflow:clip;box-shadow:3px 5px 0 #efe3dc,0 13px 28px #37223f0b}
+#register .reg-sheet-head{align-items:center;background:#f6e9df;border-top:0;border-bottom:1px solid #eadbd7;padding-top:21px;padding-bottom:19px}
+#register .reg-sheet-head h2{color:#3b263e;font-size:clamp(27px,5.7vw,37px)}
+#register .form-head-mark{position:relative;display:grid;place-items:center;flex:none;width:45px;height:45px;border:1px solid #b88d86;border-radius:50%;color:#714a56;transform:rotate(-10deg)}
+#register .form-head-mark::after{content:'';position:absolute;inset:4px;border:1px dashed #b88d86;border-radius:50%}
+#register .form-head-mark .icon{width:22px;height:22px}
+#register .reg-sheet input:not([type="checkbox"],[type="radio"]),#register .reg-sheet textarea{min-height:44px;font-size:16px}
+#register .reg-sheet input[aria-invalid="true"],#register .reg-sheet textarea[aria-invalid="true"]{border-color:#963e53}
+#register .reg-part h3{margin-bottom:7px;gap:10px;font-size:16px}
+#register .reg-number{width:26px;height:26px;min-width:26px;border:0;border-radius:50%;background:#ede1ed;color:#563960}
+#register .reg-part:nth-of-type(2) .reg-number{background:#f2ddd1;color:#703c43}
+#register .reg-part .form-group{padding-block:10px}
+#register .reg-foot{position:fixed;z-index:7;bottom:0;inset-inline:0;display:block;padding:0 0 env(safe-area-inset-bottom);background:#fffaf3f7;backdrop-filter:blur(12px);border-color:#e8d9df}
+#register .form-foot-inner{width:min(100% - 38px,690px);min-height:var(--signup-bar);margin:auto;display:flex;align-items:center;gap:16px;justify-content:space-between}
+#register .reg-foot button.primary{width:auto;min-width:min(51%,220px)}
+.form-meter{display:grid;gap:5px;min-width:0;color:var(--light);font-size:12px;line-height:1.3;white-space:nowrap}
+.form-meter-track{display:grid;grid-template-columns:repeat(4,17px);gap:3px}
+.form-meter-track span{height:4px;border-radius:100px;background:#e9dce6}
+.form-meter-track span.on{background:#694c78}
+.records-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.records-title h2{margin:13px 0 12px}
+.record-ledger{--ledger-rule:#eee0dc}
+.record-summary-strip{display:flex;align-items:end;justify-content:space-between;gap:10px;padding:16px 17px 13px;border-radius:15px 15px 5px 5px;background:#eee3f1;color:#3c2845}
+.records-summary-meta{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.records-summary-meta strong{font:800 28px/.95 Georgia,serif;color:#43294e}
+.records-summary-meta span{font-size:13px}
+.ledger-card{margin-top:9px;padding:0 15px;background:#fffdf9;border:1px solid #e9dcd9;border-radius:6px 6px 15px 15px}
+.ledger-group{margin:0;padding:12px 0 0;font-size:12px;letter-spacing:.08em;color:#6b536c;font-weight:700}
+.ledger-row{display:grid;grid-template-columns:37px minmax(0,1fr) auto;align-items:center;gap:9px;padding:12px 0;border-bottom:1px dashed var(--ledger-rule)}
+.ledger-row:last-child{border-bottom:0}
+.ledger-row .record-avatar{width:36px;height:36px;position:relative;border-radius:10px}
+.ledger-row.is-received .record-avatar::after{content:'';position:absolute;width:9px;height:9px;background:#63916e;border:2px solid #fffdf9;border-radius:50%;right:-3px;bottom:-3px}
+.ledger-person{min-width:0}.ledger-person strong{font-size:15px}
+.ledger-person p{margin:1px 0 0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.ledger-person small{display:block;color:var(--light);margin-top:3px;font-size:12px}
+.ledger-action{min-height:42px;padding:6px 10px;border:1px solid #d8c5df;border-radius:8px;background:#f1e8f5;color:#563960;font-size:13px;font-weight:700;white-space:nowrap}
+.ledger-action:hover{background:#e8d9ee}
+.reveal-surface{border-top:4px solid #694c78}
+.reveal-surface .feedback-header>span{color:#4e345a;font-weight:780}
+#feedback .feedback-table{table-layout:fixed}
+#feedback .feedback-table th:nth-child(1){width:19%}#feedback .feedback-table th:nth-child(2){width:22%}#feedback .feedback-table th:nth-child(3){width:34%}#feedback .feedback-table th:nth-child(4){width:25%}
+#feedback .feedback-table th{white-space:nowrap;padding-inline:4px}
+@media(max-width:430px){#feedback .feedback-table th{font-size:12px}}
+#feedback .feedback-table .guess-correct{display:inline-block;background:#edf3e8;border-radius:5px;padding:1px 4px}
+#feedback .feedback-table .actual{display:block;white-space:normal;margin-left:0}
+#modal-name-hint{font-weight:750;color:#654171}
+@media(min-width:640px){#register .form-head-mark{width:52px;height:52px}.ledger-card{padding-inline:20px}.ledger-row{grid-template-columns:40px minmax(0,1fr) auto}.records-summary-meta strong{font-size:33px}}
+
+
+#register .form-head-mark .top-icon{width:22px;height:22px;color:inherit}
+#register .reg-sheet-head{padding:21px 20px 19px;border-radius:8px 8px 0 0}
+#register .reg-part{padding:17px 20px 3px}
+#register .reg-part .reg-pair{gap:8px}
+#register .reg-foot{margin:0;padding:0 0 env(safe-area-inset-bottom);border-radius:0;border:0;border-top:1px solid #e8d9df;background:#fffaf3f7}
+#register .reg-foot button.primary{display:block;min-width:min(51%,220px);width:auto;margin:0;font-size:15px;box-shadow:0 3px 0 #27192b}
+#register .reg-foot button.primary:disabled{box-shadow:none}
+#register .reg-part .reg-pair label{line-height:1.45}
+#register .reg-part :is(.radio-group,.checkbox-group)>label{align-self:flex-start;cursor:pointer}
+#register .reg-part .radio-group label{min-height:43px}
+#register .reg-part .checkbox-group{display:flex;flex-flow:row wrap;gap:7px;align-items:start}
+#register .reg-part .checkbox-group>label{min-height:43px;margin:0;padding:4px 8px;border:1px solid #e6dbe0;border-radius:6px}
+#register .reg-part .checkbox-group>label:has(input:checked){background:#f5ecf6;border-color:#bd9bc6}
+#register #cate-dropdown{max-height:none;order:1;flex:1 0 100%;margin-top:0}
+#register #reg-remarks-input{order:2;flex:1 0 100%}
+#register #cate-dropdown .dropdown-grid label{min-height:36px;display:flex;align-items:center;margin:0}
+#feedback .records-title .refresh-link{min-height:43px;font-weight:700;font-size:14px}
+#feedback .record-ledger,#feedback .reveal-surface{margin-top:0}
+#feedback .reveal-surface .feedback-header{margin-bottom:8px}
+#feedback .ledger-person p{white-space:pre-wrap}
+#feedback .ledger-row:nth-child(even) .record-avatar{background:var(--lilac);color:var(--plum)}
+@media(max-width:379px){#register .form-foot-inner{width:calc(100% - 28px);gap:8px}.ledger-card{padding-inline:11px}}
+@media(max-width:379px){#register .reg-sheet-head,#register .reg-part{padding-inline:14px}}
+@media(min-width:640px){#register .reg-sheet-head,#register .reg-part{padding-inline:28px}}
     </style>
 <link rel="stylesheet" href="/blind-chat.css">
 </head>
@@ -541,7 +617,7 @@
         <div id="register" class="section">
             <button type="button" class="view-back" onclick="switchTab('home')">返回首页</button>
             <div class="reg-sheet">
-              <div class="reg-sheet-head"><h2>我要报名</h2><span class="reg-required"><span class="reg-star">*</span> 必填</span></div>
+              <div class="reg-sheet-head"><h2>我要报名</h2><span class="form-head-mark" aria-hidden="true"><svg class="top-icon"><use href="#gift-i-gift"/></svg></span></div>
               <section class="reg-part" aria-labelledby="reg-part-01">
                 <h3 id="reg-part-01"><span class="reg-number" aria-hidden="true">01</span>基本信息</h3>
             <div class="form-group reg-pair"><label for="reg-name">你的昵称（用于名单公示）<span class="reg-star" aria-hidden="true">*</span></label><input type="text" id="reg-name" placeholder="输入昵称"></div>
@@ -606,7 +682,10 @@
                 <textarea id="reg-wish-input" placeholder="写下你的盲盒小愿望吧" style="display:none;margin-top:6px" class="auto-grow"></textarea>
             </div>
               </section>
-              <div class="reg-foot"><button class="primary" id="btn-submit" onclick="submitRegister()">提交报名</button></div>
+              <div class="reg-foot"><div class="form-foot-inner">
+                <div class="form-meter"><span id="signup-meter">必填 0 / 4</span><span class="form-meter-track" aria-hidden="true"><span></span><span></span><span></span><span></span></span></div>
+                <button class="primary" id="btn-submit" onclick="submitRegister()">提交报名</button>
+              </div></div>
             </div>
         </div>
 
@@ -678,16 +757,14 @@
 
         <!-- 收货记录 -->
         <div id="feedback" class="section">
-            <h2 class="view-title">收货记录</h2><div class="surface">
-            <div class="feedback-header">
-                <span id="feedback-status">加载中…</span>
+            <div class="records-title">
+            <h2 class="view-title">收货记录</h2>
                 <a class="refresh-link" id="feedbackRefreshLink" onclick="triggerFeedbackRefresh()">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
                     <span>刷新</span>
                 </a>
             </div>
-            <div id="feedback-table-wrap"><p style="text-align:center;color:#bbb;font-size:14px;padding:20px 0">加载中…</p></div>
-            </div>
+            <div id="feedback-table-wrap" data-mode="loading"><div class="surface"><p id="feedback-status">加载中…</p></div></div>
         </div>
 
     </div>
@@ -759,7 +836,7 @@
                 notice.id = 'registration-closed-notice';
                 notice.style.cssText = 'margin-top:12px;padding:10px 12px;background:#fdfaf8;border:1px solid #f2e6e1;border-radius:6px;color:var(--light);font-size:13px;text-align:center;';
                 notice.textContent = '本轮报名已经截止，报名入口已关闭。';
-                btn.insertAdjacentElement('afterend', notice);
+                section.querySelector('.reg-sheet-head').insertAdjacentElement('afterend', notice);
             }
         } else if (notice) {
             notice.remove();
@@ -828,6 +905,17 @@
         document.getElementById('btn-submit').textContent='提交报名';
     }
     function openHomeSecondary() { switchTab(homeRevealed ? 'query' : 'feedback'); }
+    function paintSignupMeter() {
+        const fields=['reg-name','reg-pwd','reg-email','reg-address'].map(id=>document.getElementById(id));
+        const filled=fields.filter(field=>{
+            const value=field.value.trim();
+            if (field.id==='reg-pwd') return /^[0-9]{4}$/.test(value);
+            return !!value && field.validity.valid;
+        }).length;
+        document.getElementById('signup-meter').textContent='必填 '+filled+' / 4';
+        document.querySelectorAll('.form-meter-track span').forEach((bar,i)=>bar.classList.toggle('on',i<filled));
+    }
+    document.getElementById('register').addEventListener('input',paintSignupMeter);
     function switchTab(tabId, btn) {
         document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.nav-btn').forEach(el => { el.classList.remove('active'); el.removeAttribute('aria-current'); });
@@ -835,6 +923,7 @@
         const active=btn || document.querySelector('.nav-btn[data-tab="'+(tabId==='register'?'home':tabId)+'"]');
         if (active) { active.classList.add('active'); active.setAttribute('aria-current','page'); }
         window.scrollTo(0,0);
+        if(tabId==='register')paintSignupMeter();
         clearInterval(refreshTimer);
         if (tabId === 'home' || tabId === 'register') { loadList(); refreshTimer = setInterval(loadList, 20000); }
         else if (tabId === 'feedback') { loadFeedback(); refreshTimer = setInterval(loadFeedback, 20000); }
@@ -911,6 +1000,7 @@
         else { document.querySelector('input[name="wish-choice"][value="有"]').checked=true; document.getElementById('reg-wish-input').value=wish; toggleInputDisplay('reg-wish-input',true); }
         document.querySelector('#register h2').textContent='修改已报名信息';
         document.getElementById('btn-submit').innerText='保存报名修改';
+        paintSignupMeter();
     }
 
     function formatDeadline(raw) {
@@ -1194,34 +1284,45 @@
         const revealed = res.revealed;
         homeRevealed = !!revealed;
         syncHomePhase();
-        document.getElementById('feedback-status').textContent = revealed ? '答案已揭晓' : '实时动态（每20秒自动刷新）';
-
+        const statusText=revealed ? '答案已揭晓' : '实时动态（每20秒自动刷新）';
         // 根据真实状态同步管理员按钮：未分配时不能公布答案，已分配后不能再次分配
         if (adminUnlocked) { syncAdminButtons(!!res.assigned, !!revealed); syncDeadlineUI(res.deadline || '', !!res.assigned); }
 
-        const wrap = document.getElementById('feedback-table-wrap');
-        if (!currentFeedbacks.length) { wrap.innerHTML='<p style="text-align:center;color:#bbb;font-size:14px;padding:20px 0">还没有人收到哦，等等吧～</p>'; return; }
-        let html = '<table class="feedback-table'+(revealed?'':' records-live')+'"><thead><tr><th>昵称</th><th>收到时间</th><th>收到了什么</th><th>猜是谁</th>'+(revealed?'':'<th></th>')+'</tr></thead><tbody>';
-        currentFeedbacks.forEach(f => {
-            let guessCell = '';
-            if (revealed && f.revealResult) {
-                if (f.revealResult==='✓') guessCell='<span class="guess-correct">'+escHtml(f.guess||'—')+' ✓</span>';
-                else guessCell='<span class="guess-wrong"><s>'+escHtml(f.guess||'未猜')+'</s><span class="actual">→ '+escHtml(f.revealResult)+'</span></span>';
-            } else { guessCell = escHtml(f.guess)||'<span class="empty-cell">未填</span>'; }
-            const hasData = f.receivedTime||f.receivedContent||f.guess;
-            const btnLabel = hasData ? '修改' : '填写';
-            const btnClass = hasData ? 'btn-fill modify' : 'btn-fill';
-            const avatar = revealed ? '' : '<span class="record-avatar" aria-hidden="true">'+escHtml(Array.from(String(f.nickname||''))[0]||'·')+'</span>';
-            html += '<tr><td>'+avatar+'<strong>'+escHtml(f.nickname)+'</strong></td>'
-                + '<td data-label="时间">'+(f.receivedTime ? escHtml(fmtReceivedTime(f.receivedTime)) : '<span class="empty-cell">—</span>')+'</td>'
-                + '<td data-label="收到">'+(escHtml(f.receivedContent)||'<span class="empty-cell">—</span>')+'</td>'
-                + '<td data-label="猜谁">'+guessCell+'</td>'
-                + (revealed ? '' : '<td><button class="'+btnClass+'" data-feedback-name="'+escHtml(f.nickname)+'">'+btnLabel+'</button></td>')
-                + '</tr>';
-        });
-        html += '</tbody></table>';
-        wrap.innerHTML = html;
-        wrap.querySelectorAll('[data-feedback-name]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.feedbackName)));
+        const wrap=document.getElementById('feedback-table-wrap');
+        if (!currentFeedbacks.length) {
+            wrap.dataset.mode='empty';
+            wrap.innerHTML='<div class="surface"><div class="feedback-header"><span id="feedback-status">'+statusText+'</span></div><p style="color:var(--light);font-size:14px">还没有人收到哦，等等吧～</p></div>';
+            return;
+        }
+        if(!revealed) {
+            wrap.dataset.mode='live';
+            const filled=[], pending=[];
+            for(const f of currentFeedbacks) {
+                const nick=escHtml(f.nickname), content=escHtml(f.receivedContent);
+                const hasData=!!(f.receivedTime||f.receivedContent||f.guess);
+                const meta=[f.receivedTime?fmtReceivedTime(f.receivedTime):'',f.guess?'猜的是'+f.guess:''].filter(Boolean).join(' · ');
+                const action=hasData?'修改':'填写', icon=escHtml(Array.from(String(f.nickname||''))[0]||'·');
+                const row='<article class="ledger-row'+(hasData?' is-received':'')+'"><span class="record-avatar" aria-hidden="true">'+icon+'</span><div class="ledger-person"><strong>'+nick+'</strong>'
+                   +(content?'<p>'+content+'</p>':'')+(meta?'<small>'+escHtml(meta)+'</small>':'')+'</div>'
+                   +'<button type="button" class="ledger-action" aria-label="'+action+nick+'的收货记录" data-feedback-name="'+nick+'">'+action+'</button></article>';
+                (hasData?filled:pending).push(row);
+            }
+            const group=(label,rows)=>rows.length?'<div class="ledger-card"><h3 class="ledger-group">'+label+'</h3>'+rows.join('')+'</div>':'';
+            wrap.innerHTML='<div class="record-ledger records-live"><div class="record-summary-strip"><div class="records-summary-meta"><strong>'+filled.length+' / '+currentFeedbacks.length+'</strong><span>已填写收货记录</span></div></div>'
+                +group('待填写',pending)+group('已填写',filled)+'<p id="feedback-status" class="muted" style="color:var(--light);font-size:12px;margin:8px 2px">'+statusText+'</p></div>';
+            wrap.querySelectorAll('[data-feedback-name]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.feedbackName)));
+            return;
+        }
+        wrap.dataset.mode='revealed';
+        let html='<div class="surface reveal-surface"><div class="feedback-header"><span id="feedback-status">'+statusText+'</span></div><table class="feedback-table"><thead><tr><th scope="col">昵称</th><th scope="col">收到时间</th><th scope="col">收到了什么</th><th scope="col">猜是谁</th></tr></thead><tbody>';
+        for(const f of currentFeedbacks) {
+            const guessCell=f.revealResult==='✓' ? '<span class="guess-correct">'+escHtml(f.guess||'—')+' ✓</span>'
+                : f.revealResult ? '<span class="guess-wrong"><s>'+escHtml(f.guess||'未猜')+'</s><span class="actual">→ '+escHtml(f.revealResult)+'</span></span>'
+                : escHtml(f.guess)||'<span class="empty-cell">未填</span>';
+            html+='<tr><td><strong>'+escHtml(f.nickname)+'</strong></td><td>'+(f.receivedTime?escHtml(fmtReceivedTime(f.receivedTime)):'<span class="empty-cell">—</span>')+'</td>'
+                +'<td>'+(escHtml(f.receivedContent)||'<span class="empty-cell">—</span>')+'</td><td>'+guessCell+'</td></tr>';
+        }
+        wrap.innerHTML=html+'</tbody></table></div>';
     }
 
     function openModal(nickname) {
