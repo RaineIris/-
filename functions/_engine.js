@@ -9,7 +9,7 @@ const RECEIPT_AGE=48*60*60*1000;
 const RECEIPT_TOKEN=/^[a-f0-9-]{36}\.[0-9]{13}\.[a-f0-9]{64}$/i;
 async function receiptLink(key,id,at){
  const payload=id+'.'+(at+RECEIPT_AGE);
- return RECEIPT_SITE+'/received.html#'+payload+'.'+await digest(key,'gift-receipt|'+payload);
+ return RECEIPT_SITE+'/received#'+payload+'.'+await digest(key,'gift-receipt|'+payload);
 }
 const KEYS=['nickname','email','address','time','categories','remarks','diet','wishlist'];
 const names={nickname:'昵称',email:'邮箱',address:'地址',time:'时间',categories:'品类',remarks:'备注',diet:'忌口',wishlist:'许愿',receivedTime:'收货时间',receivedContent:'收货内容',guess:'猜测',revealResult:'揭晓结果'};
