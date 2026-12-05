@@ -63,7 +63,7 @@ async function app(d,env,ip='test'){
   const writes=[q('UPDATE round_state SET assigned=1,deadline=NULL,pair_token=? WHERE id=1 AND epoch=? AND assigned=0 AND (SELECT COUNT(*) FROM people)=?',token,cfg.epoch,roster.length)];
   for(const p of roster){
    writes.push(q('UPDATE people SET target=? WHERE id=? AND EXISTS (SELECT 1 FROM round_state WHERE pair_token=?)',pairs.get(p.id),p.id,token));
-   writes.push(q("INSERT INTO mail_outbox(id,epoch,to_email,kind,side) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM round_state WHERE pair_token=?)",uid(),cfg.epoch,p.email,'assigned','sending',token));
+   writes.push(q("INSERT INTO mail_outbox(id,epoch,to_email,kind,side,recipient_id) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM round_state WHERE pair_token=?)",uid(),cfg.epoch,p.email,'assigned','sending',p.id,token));
   }
   const result=await db.batch(writes);
   return count(result[0])?good({message:'已分配。'}):bad(fromTimer?'暂未分配。':'名单已变化，请刷新后再试。');
@@ -198,13 +198,14 @@ async function flushMail(env){
   const m=await db.prepare(`UPDATE mail_outbox
    SET status='sending',attempts=attempts+1,next_at=?
    WHERE id=(SELECT m.id FROM mail_outbox m JOIN round_state r ON r.epoch=m.epoch WHERE m.status IN ('pending','sending') AND m.next_at<=? AND m.attempts<4 ORDER BY m.rowid LIMIT 1)
-   RETURNING id,epoch,to_email,side,kind,attempts`).bind(now+120000,now).first();
+   RETURNING id,epoch,to_email,side,kind,attempts,recipient_id`).bind(now+120000,now).first();
   if(!m)break;
-  const ok=await relaySend(env,{id:m.id,to:m.to_email,side:m.side,kind:m.kind});
+  const person=m.kind==='assigned'&&m.recipient_id?await db.prepare('SELECT nickname FROM people WHERE id=?').bind(m.recipient_id).first():null;
+  const ok=await relaySend(env,{id:m.id,to:m.to_email,side:m.side,kind:m.kind,...(person?.nickname?{recipientNickname:person.nickname}:{})});
   if(ok.success){
-   await db.prepare("UPDATE mail_outbox SET status='sent',to_email='' WHERE id=?").bind(m.id).run();
+   await db.prepare("UPDATE mail_outbox SET status='sent',to_email='',recipient_id='' WHERE id=?").bind(m.id).run();
   }else if(m.attempts>=4){
-   await db.prepare("UPDATE mail_outbox SET status='failed',to_email='' WHERE id=?").bind(m.id).run();
+   await db.prepare("UPDATE mail_outbox SET status='failed',to_email='',recipient_id='' WHERE id=?").bind(m.id).run();
   }else{
    await db.prepare("UPDATE mail_outbox SET status='pending',next_at=? WHERE id=?").bind(now+(m.attempts*60000),m.id).run();
   }
