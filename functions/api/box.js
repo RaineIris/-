@@ -1,4 +1,6 @@
 import engine from '../_engine.js';
-export function onRequest({request,env}, context){
-  return engine.fetch(request,env,context);
+export function onRequest(context) {
+  return engine.fetch(context.request, context.env, {
+    waitUntil(promise) { context.waitUntil(promise); }
+  });
 }
