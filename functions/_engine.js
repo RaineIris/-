@@ -39,7 +39,7 @@ function choosePairs(users,mutual){
  }
  return next()?seen:null;
 }
-async function app(d,env,ip='test'){
+async function app(d,env,ip='test',alarmDeadline){
  const db=env.BOX, key=env.BOX_KEY, a=d.action, now=Date.now();if(!db||!key)return bad('服务未配置。');
  const q=(s,...v)=>db.prepare(s).bind(...v), all=async(s,...v)=>(await q(s,...v).all()).results??[], one=(s,...v)=>q(s,...v).first(), run=(s,...v)=>q(s,...v).run(), count=r=>r.meta?.changes??0;
  const state=()=>one('SELECT * FROM round_state WHERE id=1'), pBy=id=>one('SELECT * FROM people WHERE id=?',id);
@@ -67,7 +67,8 @@ async function app(d,env,ip='test'){
   const pairs=choosePairs(roster,mutual);
   if(!pairs)return bad('人数不足或有同地址，分配不了。');
   const token=uid();
-  const writes=[q('UPDATE round_state SET assigned=1,deadline=NULL,pair_token=? WHERE id=1 AND epoch=? AND assigned=0 AND (SELECT COUNT(*) FROM people)=?',token,cfg.epoch,roster.length)];
+  const deadlineGuard=fromTimer?' AND deadline=? AND allow_mutual=?':'';
+  const writes=[q('UPDATE round_state SET assigned=1,deadline=NULL,pair_token=? WHERE id=1 AND epoch=? AND assigned=0 AND (SELECT COUNT(*) FROM people)=?'+deadlineGuard,token,cfg.epoch,roster.length,...(fromTimer?[cfg.deadline,Number(mutual)]:[]))];
   for(const p of roster){
    writes.push(q('UPDATE people SET target=? WHERE id=? AND EXISTS (SELECT 1 FROM round_state WHERE pair_token=?)',pairs.get(p.id),p.id,token));
    writes.push(q("INSERT INTO mail_outbox(id,epoch,to_email,kind,side,recipient_id) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM round_state WHERE pair_token=?)",uid(),cfg.epoch,p.email,'assigned','sending',p.id,token));
@@ -75,8 +76,17 @@ async function app(d,env,ip='test'){
   const result=await db.batch(writes);
   return count(result[0])?good({message:'已分配。'}):bad(fromTimer?'暂未分配。':'名单已变化，请刷新后再试。');
  };
+ if(alarmDeadline!==undefined){
+  if(!cfg.deadline||cfg.assigned||cfg.deadline!==alarmDeadline)return good({ignored:true});
+  if(cfg.deadline>now)return good({pending:true,reason:'not_due'});
+  const result=await assign(!!cfg.allow_mutual,true);
+  if(result.success)return good({assigned:true});
+  const latest=await state();
+  if(!latest?.deadline||latest.assigned||latest.deadline!==alarmDeadline||latest.epoch!==cfg.epoch)return good({ignored:true});
+  return good({pending:true,reason:'not_assigned'});
+ }
  let live=cfg;
- if(!cfg.assigned&&cfg.deadline&&cfg.deadline<=now&&!['reset','assign','cancelDeadline','adminVerify'].includes(a)){
+ if(!cfg.assigned&&cfg.deadline&&cfg.deadline<=now&&!['reset','assign','setDeadline','cancelDeadline','adminVerify'].includes(a)){
   await assign(!!cfg.allow_mutual,true);live=await state();
  }
  if(a==='getList'){const rows=await all('SELECT nickname FROM people ORDER BY rowid');return good({count:rows.length,list:rows.map(x=>x.nickname),...status(live)});}
@@ -246,12 +256,9 @@ async function flushMail(env){
 }
 async function deadlineCallback(d,env){
  if(!env.MAIL_SECRET||typeof d.payload!=='string'||d.payload.length>200||typeof d.signature!=='string'||!equal(await digest(env.MAIL_SECRET,d.payload),d.signature))return bad('未授权。');
- const payload=JSON.parse(d.payload);
- if(payload.kind!=='deadline' || Math.abs(Date.now()-payload.at)>180000)return bad('请求已过期。');
- const current=await env.BOX.prepare('SELECT deadline FROM round_state WHERE id=1').first();
- if(!current?.deadline||current.deadline!==payload.deadline||current.deadline>Date.now())return good({ignored:true});
- const ready=await app({action:'getList'},env,'schedule');
- return good({assigned:ready.assigned===true});
+ let payload;try{payload=JSON.parse(d.payload);}catch(_){return bad('格式无效。');}
+ if(payload?.kind!=='deadline'||!Number.isSafeInteger(payload.deadline)||payload.deadline<=0||!Number.isSafeInteger(payload.at)||Math.abs(Date.now()-payload.at)>180000)return bad('请求已过期或格式无效。');
+ return app({action:'clock'},env,'schedule',payload.deadline);
 }
 export {app,choosePairs,relaySend,flushMail,deadlineCallback,receiptLink};
 export default {async fetch(request,env,ctx){
